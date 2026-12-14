@@ -1,0 +1,5 @@
+# One repository per line: local path, git URL (any host), owner/repo, or a name next to the workspace.
+# python ws.py init --file repos.txt
+../meuproduto-api
+https://github.com/org/meuproduto-ui.git
+org/meuproduto-infra
