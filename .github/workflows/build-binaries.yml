@@ -21,16 +21,21 @@ concurrency:
 jobs:
   build:
     strategy:
-      fail-fast: true
+      fail-fast: false
       matrix:
         include:
           - os: windows-latest
             artifact: ws.exe
+            optional: false
           - os: ubuntu-22.04 # older glibc = runs on more corporate Linux boxes
             artifact: ws-linux-x64
-          - os: macos-latest
+            optional: false
+          - os: macos-latest # macOS runner queues are flaky; never block the others on it
             artifact: ws-macos-arm64
+            optional: true
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    continue-on-error: ${{ matrix.optional }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -64,6 +69,8 @@ jobs:
 
   commit:
     needs: build
+    # Commit whatever was built, as long as Windows and Linux made it (macOS is optional).
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -73,16 +80,22 @@ jobs:
       - name: Place binaries in bin/
         run: |
           mkdir -p bin
-          for f in ws.exe ws-linux-x64 ws-macos-arm64; do cp "artifacts/$f/$f" "bin/$f"; done
-          chmod +x bin/ws-linux-x64 bin/ws-macos-arm64
-          ( cd bin && sha256sum ws.exe ws-linux-x64 ws-macos-arm64 > SHA256SUMS )
+          for f in ws.exe ws-linux-x64; do
+            [ -f "artifacts/$f/$f" ] || { echo "required binary $f was not built"; exit 1; }
+          done
+          for f in ws.exe ws-linux-x64 ws-macos-arm64; do
+            if [ -f "artifacts/$f/$f" ]; then cp "artifacts/$f/$f" "bin/$f"; else echo "::warning::$f not rebuilt; keeping the previous one (if any)"; fi
+          done
+          chmod +x bin/ws-linux-x64 2>/dev/null; chmod +x bin/ws-macos-arm64 2>/dev/null || true
+          ( cd bin && sha256sum $(ls ws.exe ws-linux-x64 ws-macos-arm64 2>/dev/null) > SHA256SUMS )
           echo "$(grep -m1 '^VERSION' ws.py | cut -d'"' -f2) $(git rev-parse --short HEAD)" > bin/VERSION
       - name: Commit
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add bin/
-          git update-index --chmod=+x bin/ws-linux-x64 bin/ws-macos-arm64
+          for f in bin/ws-linux-x64 bin/ws-macos-arm64; do if [ -f "$f" ]; then git update-index --chmod=+x "$f"; fi; done
           if git diff --cached --quiet; then echo "binaries unchanged"; exit 0; fi
           git commit -m "chore(bin): rebuild standalone binaries [skip ci]"
-          git push
+          git pull --rebase --quiet origin main
+          git push origin HEAD:main

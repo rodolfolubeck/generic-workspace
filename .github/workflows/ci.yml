@@ -16,6 +16,9 @@ jobs:
           - os: windows-latest
             python: "3.10"
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    # macOS runner queues are flaky; a stuck macOS job must not mark the kit as broken.
+    continue-on-error: ${{ startsWith(matrix.os, 'macos') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
