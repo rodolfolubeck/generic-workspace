@@ -5,8 +5,11 @@ description: Read every repository of this workspace and complete the parts the 
 You are completing a multi-repo workspace that `ws.py` already scaffolded. Extra
 instructions from the user, if any: $ARGUMENTS
 
-1. Run `python ws.py refresh` (or `python ws.py init ...` if `workspace.json` is missing and the
-   user named repositories), then `python ws.py show`. Read `AGENTS.md`, `workspace.json` and
+0. Run the kit through its wrapper: `ws.cmd` on Windows, `./ws` elsewhere (they use Python or
+   the standalone binary in `bin/`). If neither can run on this machine, follow
+   `docs/agent-init.md` instead of steps 1 and 4 and write the files yourself.
+1. Run `ws refresh` (or `ws init ...` if `workspace.json` is missing and the
+   user named repositories), then `ws show`. Read `AGENTS.md`, `workspace.json` and
    `OPS-QUEUE.md`.
 2. For each repository in `workspace.json`, read — in a bounded way, grep first, never the whole
    tree — its `AGENTS.md`/`CLAUDE.md`/`README.md`, its entry points, routes/controllers, API
@@ -22,7 +25,7 @@ instructions from the user, if any: $ARGUMENTS
      paths; remove the example row;
    - **OPS-QUEUE.md** "Itens manuais": decisions/credentials a human must provide. Confirm or
      reject each inferred relation listed in the `detected` block.
-4. Run `python ws.py refresh` again so purposes flow into the generated blocks.
+4. Run `ws refresh` again so purposes flow into the generated blocks.
 5. Never edit text between `<!-- ws:begin ... -->` and `<!-- ws:end ... -->` (it is regenerated),
    and never edit, commit or push inside the product repositories.
 6. Finish with a short report: what each repo is, the contracts you found, and what you could not

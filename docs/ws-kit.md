@@ -91,5 +91,15 @@ Ele nunca edita os repositórios de produto nem os blocos gerados.
 
 ## Requisitos
 
-Python 3.9+ e git. Nada mais (só biblioteca padrão). Funciona em Linux, macOS e Windows
-(`ws.cmd` no Windows, `./ws` no Linux/macOS, ou `python ws.py` em qualquer um).
+Só **git**. Os wrappers escolhem o melhor jeito de rodar:
+
+1. `ws.cmd` (Windows) / `./ws` (Linux, macOS, Git Bash) usam Python 3.9+ se existir;
+2. senão, o executável de `bin/` da plataforma — `ws.exe`, `ws-linux-x64`, `ws-macos-arm64` —
+   que embute o Python (PyInstaller) e não precisa de instalação nem de rede;
+3. se a máquina não puder rodar nem isso, o agente segue [`agent-init.md`](agent-init.md) e
+   gera os mesmos arquivos à mão.
+
+Os executáveis são reconstruídos pelo workflow `build-binaries` sempre que o `ws.py` muda em
+`main`, testados (`--version` + um `init` de verdade) e commitados em `bin/` com
+`SHA256SUMS`. Para conferir no Windows: `certutil -hashfile bin\ws.exe SHA256`.
+O executável trata a pasta acima de `bin/` como o workspace (ou `WS_ROOT`, se definido).

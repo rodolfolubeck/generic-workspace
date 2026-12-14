@@ -3,6 +3,7 @@
     python -m unittest discover -s tests -v
 """
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -170,6 +171,28 @@ class WorkspaceTest(unittest.TestCase):
         res = sh(sys.executable, "ws.py", "worktree", "shop-contracts", "feat/x", cwd=self.ws)
         self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
         self.assertTrue((self.ws / ".worktrees" / "shop-contracts" / "x" / "package.json").exists())
+
+
+class RootOverrideTest(unittest.TestCase):
+    """WS_ROOT lets the standalone binary (or a copied ws.py) act on another workspace folder."""
+
+    def test_ws_root_env(self):
+        tmp = Path(tempfile.mkdtemp(prefix="ws-root-"))
+        try:
+            make_repo(tmp / "lib-a", {"package.json": json.dumps({"name": "lib-a", "main": "i.js"})})
+            ws = tmp / "x-workspace"
+            ws.mkdir()
+            tool = tmp / "tool"
+            tool.mkdir()
+            shutil.copy(KIT / "ws.py", tool / "ws.py")
+            env = dict(os.environ, WS_ROOT=str(ws))
+            res = subprocess.run([sys.executable, str(tool / "ws.py"), "init", "../lib-a", "--no-clone"],
+                                 cwd=ws, env=env, text=True, capture_output=True, encoding="utf-8")
+            self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+            self.assertTrue((ws / "AGENTS.md").exists())
+            self.assertFalse((tool / "AGENTS.md").exists())
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
 
 
 if __name__ == "__main__":

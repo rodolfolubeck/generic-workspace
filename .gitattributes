@@ -1,2 +1,5 @@
 * text=auto eol=lf
 *.cmd text eol=crlf
+bin/* binary
+bin/SHA256SUMS text eol=lf
+bin/VERSION text eol=lf

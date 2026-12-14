@@ -36,8 +36,21 @@ import subprocess
 import sys
 from pathlib import Path
 
-VERSION = "1.0.0"
-WS = Path(__file__).resolve().parent
+VERSION = "1.1.0"
+
+
+def _workspace_root() -> Path:
+    """The workspace is the folder holding ws.py, or — for the standalone binaries in bin/,
+    built with PyInstaller — the folder above bin/. WS_ROOT overrides both."""
+    if os.environ.get("WS_ROOT"):
+        return Path(os.environ["WS_ROOT"]).resolve()
+    if getattr(sys, "frozen", False):
+        exe_dir = Path(sys.executable).resolve().parent
+        return exe_dir.parent if exe_dir.name == "bin" else exe_dir
+    return Path(__file__).resolve().parent
+
+
+WS = _workspace_root()
 MANIFEST = WS / "workspace.json"
 IS_WINDOWS = os.name == "nt"
 
@@ -955,14 +968,14 @@ seu próprio `AGENTS.md`/`README.md`, que prevalece quando se trabalha dentro de
 4. **Código, commits e títulos de PR em inglês** (`type(scope): description`); conversa e corpo do PR podem ser em pt-BR.
 5. **Sem commit/push direto em `main`/`master`, sem `--force` e sem merge pelo agente.**
 6. **Deploy, `terraform apply/destroy` e migrações em produção são decisão humana.**
-7. **Rode os checks do repo antes de declarar pronto:** `python ws.py verify <alias> --full`.
+7. **Rode os checks do repo antes de declarar pronto:** `ws verify <alias> --full`.
 
 ## Como o trabalho flui
 
-- **Início de sessão:** `python ws.py status` (fetch de todos, branch/dirty/behind de cada um).
-- **Edite num worktree:** `python ws.py worktree <alias> feat/<slug>` cria `.worktrees/<alias>/<slug>`
+- **Início de sessão:** `ws status` (`ws.cmd` no Windows, `./ws` nos demais) (fetch de todos, branch/dirty/behind de cada um).
+- **Edite num worktree:** `ws worktree <alias> feat/<slug>` cria `.worktrees/<alias>/<slug>`
   a partir de `origin/<base>`; o checkout principal fica limpo.
-- **Um gate:** `python ws.py verify <alias|caminho-do-worktree> [--full]`; logs vão para `evidence/`.
+- **Um gate:** `ws verify <alias|caminho-do-worktree> [--full]`; logs vão para `evidence/`.
 - **Vocabulário:** `GLOSSARY-MAP.md`. **Pendências humanas/credenciais:** `OPS-QUEUE.md`.
 
 ## Contexto e tokens
@@ -1037,14 +1050,18 @@ apenas o mapa e as ferramentas que amarram os repositórios para humanos e agent
 
 ## Uso
 
+`./ws` (Linux/macOS) ou `ws.cmd` (Windows) — usam Python se houver, senão o executável de `bin/`.
+
 ```sh
-python ws.py clone      # máquina nova: clona os repositórios que faltam
-python ws.py status     # início de sessão
-python ws.py verify <alias> --full
-python ws.py worktree <alias> feat/minha-tarefa
-python ws.py add <url-ou-caminho>   # novo repositório
-python ws.py refresh    # re-detecta tudo e regenera os blocos gerados
+./ws clone      # máquina nova: clona os repositórios que faltam
+./ws status     # início de sessão
+./ws verify <alias> --full
+./ws worktree <alias> feat/minha-tarefa
+./ws add <url-ou-caminho>   # novo repositório
+./ws refresh    # re-detecta tudo e regenera os blocos gerados
 ```
+
+Sem como rodar nada na máquina? O agente monta tudo seguindo `docs/agent-init.md`.
 
 Abra a sessão do agente (Claude Code, OpenCode, Codex) **nesta pasta**: o mapa é o
 [`AGENTS.md`](AGENTS.md). Para o agente completar contratos e glossário, rode `/workspace-init`.
