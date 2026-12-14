@@ -15,7 +15,7 @@ KIT = Path(__file__).resolve().parents[1]
 
 
 def sh(*args, cwd):
-    return subprocess.run(list(args), cwd=cwd, text=True, capture_output=True, encoding="utf-8")
+    return subprocess.run(list(args), cwd=cwd, text=True, capture_output=True, encoding="utf-8", errors="replace")
 
 
 def write(path: Path, text: str):
@@ -187,7 +187,8 @@ class RootOverrideTest(unittest.TestCase):
             shutil.copy(KIT / "ws.py", tool / "ws.py")
             env = dict(os.environ, WS_ROOT=str(ws))
             res = subprocess.run([sys.executable, str(tool / "ws.py"), "init", "../lib-a", "--no-clone"],
-                                 cwd=ws, env=env, text=True, capture_output=True, encoding="utf-8")
+                                 cwd=ws, env=env, text=True, capture_output=True, encoding="utf-8",
+                                 errors="replace")
             self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
             self.assertTrue((ws / "AGENTS.md").exists())
             self.assertFalse((tool / "AGENTS.md").exists())

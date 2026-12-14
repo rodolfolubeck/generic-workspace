@@ -1496,7 +1496,17 @@ def cmd_doctor(args):
     sys.exit(1 if issues else 0)
 
 
+def _utf8_stdio():
+    # Windows consoles/pipes default to a legacy code page; keep output UTF-8 and never crash on it.
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError):
+            pass
+
+
 def main(argv=None):
+    _utf8_stdio()
     ap = argparse.ArgumentParser(prog="ws.py", description="Generic multi-repo workspace kit.")
     ap.add_argument("--version", action="version", version=VERSION)
     sub = ap.add_subparsers(dest="cmd", required=True)
