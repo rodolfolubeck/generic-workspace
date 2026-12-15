@@ -2,49 +2,44 @@
 
 > Documento autossuficiente para **outro agente** reconstruir o repositório
 > `rodolfolubeck/generic-workspace` exatamente como está no GitHub no commit
-> `2185dbca65671379d551c6e111597fb2fb705672` (`2185dbc`), sem nenhuma diferença.
-> Gerado automaticamente a partir do próprio repositório: todo conteúdo abaixo é a cópia
-> literal dos arquivos versionados, com hashes para prova.
+> `ebdaaff418aa57b77d18dbd97ba8dde12074fe24` (`ebdaaff`), sem nenhuma diferença.
+> Gerado por `tools/gen_rebuild_md.py` a partir do próprio repositório: todo conteúdo abaixo é a
+> cópia literal dos arquivos versionados, com hashes para prova.
 
 ## 0. Contrato (inegociável)
 
-1. O resultado é **idêntico ao repositório publicado**: mesmos 22 arquivos, mesmos
-   caminhos, mesmos bytes, mesmos modos (`100644`/`100755`), nada a mais, nada a menos.
-2. A prova de identidade é o **tree git**: depois de `git add`, `git write-tree` tem de dar
-   **`8651c618564ef60e82606257d2d55c2d7a32021a`**. Esse hash é calculado sobre caminhos + modos + conteúdo de todos os
-   arquivos; se ele bate, não existe diferença possível com o GitHub. Se não bate, a
-   reconstrução **falhou** — não entregue, ache o arquivo divergente pela tabela da seção 3.
-3. **Proibido** interpretar, resumir, traduzir, "melhorar", reformatar, reindentar, trocar
-   aspas, corrigir "erros", reordenar, completar ou remover qualquer coisa dos arquivos. Cada
-   arquivo é copiado **caractere por caractere** do seu bloco na seção 6. Isso inclui os textos em
-   português sem acento ou com acento, os comentários, as linhas em branco, os espaços e a
-   ausência ou presença de quebra de linha final.
-4. Codificação: **UTF-8 sem BOM**. Quebra de linha: **LF (`\n`) em todos os arquivos de texto**,
-   inclusive `ws.cmd` (no repositório ele é guardado com LF; o `.gitattributes` só o converte para
-   CRLF ao fazer checkout no Windows — o blob continua LF). Nenhum `\r` em lugar nenhum.
-5. Os 3 binários de `bin/` (executáveis PyInstaller) não podem ser escritos a partir de texto
-   e **não são reprodutíveis bit a bit** por um novo build. Eles são obtidos do commit fixado e
-   conferidos por hash (seção 5). Reconstruí-los com o workflow gera arquivos funcionalmente
-   iguais, mas com outros bytes — isso **viola** o contrato e só é aceitável se o usuário pedir.
-6. Os blocos de `<!-- ws:begin ... -->` / `<!-- ws:end ... -->`, o marcador `<!-- ws:kit-readme -->`
-   e a primeira linha `// ws:managed` citados no código fazem parte do comportamento — copie
-   como estão.
+1. O resultado é **idêntico ao repositório publicado**: os mesmos 16 arquivos + este documento,
+   mesmos caminhos, mesmos bytes, mesmos modos (`100644`/`100755`), nada a mais, nada a menos.
+2. A prova de identidade é o **tree git**: com os 16 arquivos, `git write-tree` tem de dar
+   **`4557358225676235ca09b8e499b038968667de84`**. Esse hash é calculado sobre caminhos + modos + conteúdo de todos os arquivos; se
+   ele bate, não existe diferença possível. Se não bate, a reconstrução **falhou** — não entregue,
+   ache o arquivo divergente pela tabela da seção 3.
+3. **Proibido** interpretar, resumir, traduzir, "melhorar", reformatar, reindentar, trocar aspas,
+   corrigir "erros", reordenar, completar ou remover qualquer coisa dos arquivos. Cada arquivo é
+   copiado **caractere por caractere** do seu bloco na seção 5, incluindo acentos (ou a falta
+   deles), comentários, linhas em branco, espaços e a presença ou ausência de quebra de linha final.
+4. Codificação: **UTF-8 sem BOM**. Quebra de linha: **LF (`\n`) em todos os arquivos**, inclusive
+   `ws.cmd` (no repositório ele é guardado com LF; o `.gitattributes` só o converte para CRLF ao
+   fazer checkout no Windows — o blob continua LF). Nenhum `\r` em lugar nenhum.
+5. O kit é **autocontido**: só texto, nada pré-compilado, nada a baixar. Não crie binários, não
+   adicione dependências.
+6. Os marcadores `<!-- ws:begin ... -->` / `<!-- ws:end ... -->` e `<!-- ws:kit-readme -->` citados
+   no código fazem parte do comportamento — copie como estão.
 7. O histórico de commits **não** faz parte do contrato (hashes de commit dependem de autor e data
-   e não podem ser reproduzidos honestamente). O que é idêntico é o conteúdo (tree). Se quiser,
-   use a mensagem de commit sugerida na seção 7.
-8. **Este próprio documento** também é versionado no repositório, em `docs/REBUILD.md`. Ele não pode
-   conter o próprio hash, então a verificação é em duas etapas: (a) os 22 arquivos do kit
-   dão exatamente o tree `8651c618564ef60e82606257d2d55c2d7a32021a`; (b) depois, este arquivo é copiado **byte a byte** (o mesmo
-   arquivo que você está lendo, sem nenhuma alteração) para `docs/REBUILD.md`, e o tree final tem de ser
-   igual ao de `origin/main` do commit que publicou este documento
+   e não podem ser reproduzidos honestamente). O que é idêntico é o conteúdo (tree).
+8. **Este próprio documento** também é versionado, em `docs/REBUILD.md`. Ele não pode conter o próprio hash,
+   então a verificação é em duas etapas: (a) os 16 arquivos do kit dão exatamente o tree
+   `4557358225676235ca09b8e499b038968667de84`; (b) depois, este arquivo é copiado **byte a byte** (o mesmo arquivo que você está
+   lendo, sem nenhuma alteração) para `docs/REBUILD.md`, e o tree final tem de ser igual ao de `main` no
+   GitHub do commit que publicou este documento
    (`git ls-remote https://github.com/rodolfolubeck/generic-workspace.git main` → `git rev-parse <commit>^{tree}`).
 
 ## 1. Como reconstruir
 
-### Caminho A — automático (recomendado; exige Python 3.9+, `git` e acesso a `raw.githubusercontent.com`)
+### Caminho A — automático (recomendado; exige Python 3.9+ e `git`, nada a baixar)
 
 1. Salve este arquivo como `REBUILD.md` **fora** da pasta alvo.
-2. Extraia a ferramenta embutida (seção 8) para `rebuild_ws.py`, também fora da pasta alvo
+2. Extraia a ferramenta embutida (seção 7) para `rebuild_ws.py`, também fora da pasta alvo
    (o mesmo comando funciona em sh/bash e no PowerShell):
 
    ```sh
@@ -57,42 +52,41 @@
    python rebuild_ws.py REBUILD.md ../generic-workspace
    ```
 
-   A ferramenta escreve cada arquivo, confere tamanho + SHA-256 + SHA-1 de blob de cada um,
-   baixa e confere os binários, faz `git init -b main`, `git add -A`, aplica `--chmod=+x` nos
-   arquivos `100755` e compara `git write-tree` com `8651c618564ef60e82606257d2d55c2d7a32021a`. Ela termina com
-   `IDENTICO: tree ...` ou aborta mostrando o primeiro arquivo divergente. Por fim copia este
-   documento para `docs/REBUILD.md` e imprime o tree final (seção 0, item 8).
-   Opções: `--no-download` (pula `bin/`, sem comparação de tree), `--no-git`, `--no-self`.
+   A ferramenta escreve cada arquivo, confere tamanho + SHA-256 + SHA-1 de blob de cada um, faz
+   `git init -b main`, `git add -A`, aplica `--chmod=+x` nos arquivos `100755` e compara
+   `git write-tree` com `4557358225676235ca09b8e499b038968667de84`. Ela imprime `IDENTICO: tree ...` ou aborta mostrando o primeiro
+   arquivo divergente. Por fim copia este documento para `docs/REBUILD.md` e imprime o tree final
+   (seção 0, item 8). Opções: `--no-git`, `--no-self`.
 
-### Caminho B — manual (agente sem Python; só `git`)
+### Caminho B — manual (sem Python; só `git`)
 
 1. Crie a pasta alvo e rode `git init -b main` e `git config core.autocrlf false` nela.
-2. Crie as pastas: `.claude/commands/`, `.github/workflows/`, `.opencode/command/`, `bin/`, `docs/`, `tests/`.
-3. Para **cada** marcador `ws-rebuild:file` da seção 6, crie o arquivo em `path` com o conteúdo
-   **exato** entre a linha de abertura do bloco (a linha de crases logo após o marcador, que
-   tem um rótulo de linguagem) e a linha de fechamento (a mesma quantidade de crases, sozinha
-   na linha). As linhas de crases **não** fazem parte do arquivo. Se `trailing-newline="yes"`,
-   o arquivo termina com exatamente um `\n` depois da última linha do bloco; se `"no"`, termina
-   sem ele. Use ferramenta de escrita que grave UTF-8 sem BOM e LF.
-4. Baixe os binários (seção 5).
-5. `git add -A`; para cada arquivo de modo `100755` na tabela: `git update-index --chmod=+x <path>`.
-6. Confira cada arquivo: `git hash-object <path>` tem de ser igual à coluna `git blob SHA-1`.
-7. Confira o todo: `git write-tree` tem de imprimir `8651c618564ef60e82606257d2d55c2d7a32021a`.
-8. Copie este documento, sem alterar nenhum byte, para `docs/REBUILD.md` e rode `git add -A` (seção 0, item 8).
-9. Opcional: `git commit` (seção 7) e `git remote add origin ...`.
+2. Crie as pastas: `.claude/commands/`, `.github/workflows/`, `docs/`, `tests/`, `tools/`.
+3. Para **cada** marcador `ws-rebuild:file` da seção 5, crie o arquivo em `path` com o conteúdo
+   **exato** entre a linha de abertura do bloco (a linha de crases logo após o marcador, que tem um
+   rótulo de linguagem) e a linha de fechamento (a mesma quantidade de crases, sozinha na linha).
+   As linhas de crases **não** fazem parte do arquivo. Se `trailing-newline="yes"`, o arquivo
+   termina com exatamente um `\n` depois da última linha do bloco; se `"no"`, termina sem ele.
+   Use uma ferramenta de escrita que grave UTF-8 sem BOM e LF.
+4. `git add -A`; para cada arquivo de modo `100755` (`ws`, `ws.py`):
+   `git update-index --chmod=+x <path>`.
+5. Confira cada arquivo: `git hash-object <path>` tem de ser igual à coluna `git blob SHA-1`.
+6. Confira o todo: `git write-tree` tem de imprimir `4557358225676235ca09b8e499b038968667de84`.
+7. Copie este documento, sem alterar nenhum byte, para `docs/REBUILD.md` e rode `git add -A` (seção 0, item 8).
+8. Opcional: `git commit` (seção 6) e `git remote add origin ...`.
 
 ### Verificação de comportamento (depois que o tree bate)
 
-- `python -m unittest discover -s tests -v` → todos os testes passam.
-- `python ws.py --version` → imprime a versão `1.1.0`.
-- `./ws --version` (Linux/macOS/Git Bash) e `ws.cmd --version` (Windows) → mesma versão.
-- `bin/SHA256SUMS` confere: `sha256sum -c` dentro de `bin/` (Windows: `certutil -hashfile bin\ws.exe SHA256`).
+- `python -m unittest discover -s tests -v` → os 18 testes passam.
+- `python ws.py --version` → imprime `1.2.0`.
+- `./ws --version` (Linux/macOS/Git Bash) e `ws.cmd --version` (Windows) → a mesma versão.
 
-## 2. Estrutura final (exatamente estes 22 arquivos + `docs/REBUILD.md`, e nenhum outro)
+## 2. Estrutura final (exatamente estes 16 arquivos + `docs/REBUILD.md`, e nenhum outro)
 
-Não crie `__pycache__`, `.worktrees/`, `evidence/`, `workspace.json`, `AGENTS.md`, `CLAUDE.md`
-nem nenhum outro arquivo: eles **não** estão no repositório (os gerados só aparecem quando o
-usuário roda `ws init` num projeto real).
+Não crie `__pycache__`, `.worktrees/`, `evidence/`, `workspace.json`, `AGENTS.md`, `CLAUDE.md`,
+`GLOSSARY-MAP.md`, `OPS-QUEUE.md`, `contexts/`, `docs/agents/`, `docs/adr/` nem nenhum outro
+arquivo: eles **não** estão no kit — só aparecem quando o usuário roda `ws init` e
+`/workspace-init` num projeto real.
 
 ```text
 generic-workspace/
@@ -103,200 +97,157 @@ generic-workspace/
     .gitattributes
     .github/
         workflows/
-            build-binaries.yml
             ci.yml
     .gitignore
-    .opencode/
-        command/
-            bootstrap.md
-            workspace-init.md
     LICENSE
     README.md
-    bin/
-        SHA256SUMS
-        VERSION
-        ws-linux-x64
-        ws-macos-arm64
-        ws.exe
     docs/
         agent-init.md
         ws-kit.md
     repos.example.txt
     tests/
         test_ws.py
+    tools/
+        gen_rebuild_md.py
+        rebuild_ws.py
     ws
     ws.cmd
     ws.py
 ```
 
-Observações de estrutura:
-
-- `.claude/commands/` (Claude Code) e `.opencode/command/` (OpenCode, singular) têm os **mesmos
-  dois arquivos com bytes idênticos** (`bootstrap.md`, `workspace-init.md`). Os dois diretórios
-  são obrigatórios.
-- `ws`, `ws.py` e `bin/ws-linux-x64`, `bin/ws-macos-arm64` são `100755` (executáveis).
-  `ws.cmd` e `bin/ws.exe` são `100644`.
+Modos: `ws`, `ws.py` são `100755` (executáveis); todos os outros são `100644`.
 
 ## 3. Manifesto de verificação
 
-Tree esperado: `8651c618564ef60e82606257d2d55c2d7a32021a` · Commit de referência: `2185dbca65671379d551c6e111597fb2fb705672`
+Tree esperado (sem `docs/REBUILD.md`): `4557358225676235ca09b8e499b038968667de84` · Commit de referência: `ebdaaff418aa57b77d18dbd97ba8dde12074fe24`
 
-| # | Caminho | Modo | Bytes | git blob SHA-1 | SHA-256 | Origem |
-|---|---|---|---|---|---|---|
-| 1 | `.claude/commands/bootstrap.md` | `100644` | 369 | `afafa75cd84f984d9bcccf5a74fb7b823ca3e491` | `b78a8d815f896baf355fa2cabe2ef48db5d64bd9e40892bf039518f2a17667f3` | bloco (seção 6) |
-| 2 | `.claude/commands/workspace-init.md` | `100644` | 2266 | `e81431977bfb21406645b61281bba59d9644ee99` | `7c7e88badf15b6bb64e77f16be3c2ca9ec978393e2dd64e69cb85a94571f70f3` | bloco (seção 6) |
-| 3 | `.gitattributes` | `100644` | 103 | `42bd56e985f1f55727e2cde813974d1c28e6ced0` | `cec0ea09a8d0c6002c23f7d335884f506412165506306bff5353448ce73a3669` | bloco (seção 6) |
-| 4 | `.github/workflows/build-binaries.yml` | `100644` | 4062 | `cafdc2160a08e5a04b6c8235f603f04fcec1f7e8` | `dc397e1aad8399ec2aa6c4a3048a53affb53d80c251bb5adf43bf5774a0742cd` | bloco (seção 6) |
-| 5 | `.github/workflows/ci.yml` | `100644` | 794 | `ba7b52dd752d7cc9ce5047b45c4b9b50b4503c5c` | `c6271be198daab352e2a9c07cc13d8dfaa9ccdfa55f638599b603c76e7e0c440` | bloco (seção 6) |
-| 6 | `.gitignore` | `100644` | 239 | `d77f376e15a74e6ae52c134ca1347e6f2bc9c387` | `0404e8f685d6354991f80feaa73916e481fbd3548067ca6ff5ae9743a3fd791c` | bloco (seção 6) |
-| 7 | `.opencode/command/bootstrap.md` | `100644` | 369 | `afafa75cd84f984d9bcccf5a74fb7b823ca3e491` | `b78a8d815f896baf355fa2cabe2ef48db5d64bd9e40892bf039518f2a17667f3` | bloco (seção 6) |
-| 8 | `.opencode/command/workspace-init.md` | `100644` | 2266 | `e81431977bfb21406645b61281bba59d9644ee99` | `7c7e88badf15b6bb64e77f16be3c2ca9ec978393e2dd64e69cb85a94571f70f3` | bloco (seção 6) |
-| 9 | `LICENSE` | `100644` | 1071 | `cc4e72fbabd2a14dd74d57d5f1c438b8ebeb282f` | `a59addca8a064e9ef77d997443fab073963ad2afc397b029536897e11f47ad63` | bloco (seção 6) |
-| 10 | `README.md` | `100644` | 3358 | `8cf24693a0d51628a05c7296bcfcf9d5c4e049a8` | `3a40cb52ad99123e2fd2e53bf7b3f312c172b7ac9ebf4cea17e13cdd2e45ef3c` | bloco (seção 6) |
-| 11 | `bin/SHA256SUMS` | `100644` | 233 | `4a3a08ff418a9d5ade89275eb041c74a849ec5b9` | `fa82ea511f4acccdaf62b5f84d84dd1861809bbe646f81b308918eb6a695260f` | bloco (seção 6) |
-| 12 | `bin/VERSION` | `100644` | 14 | `4021c3984699ef4ab49d6c61d85cb9b6eb040ab4` | `a34d9b4c3afe31b1026790ded0fdec2f4a29eed754ab9505c995e38df9660c6a` | bloco (seção 6) |
-| 13 | `bin/ws-linux-x64` | `100755` | 20184968 | `c96d9d78570c5a291ca29e0673f088877b677465` | `dab066a57296b634b7769a228cc9646b37b7335aace5a2233b9bc74d44cb69ab` | download (seção 5) |
-| 14 | `bin/ws-macos-arm64` | `100755` | 7379792 | `db7ae4d58911d34d63038eaba360d9af6c039aeb` | `9e699b29da0a9d63471f80cb379ed5e95448a13b245e9411d539afb1c36ed4a2` | download (seção 5) |
-| 15 | `bin/ws.exe` | `100644` | 8331563 | `0b17a942e7cc9a727c4847f4187f0923ad7664ad` | `dc9083eed0d7aea39c5cab42baf67e4db881516886ae0a424be0bada6a44e883` | download (seção 5) |
-| 16 | `docs/agent-init.md` | `100644` | 8505 | `a58a92eb42252ea009f88705b0151997d62b253b` | `a2868bed50aaff19c3b2c913aebfaa444c9c86ce3b8d861f87d310f20abb4ab0` | bloco (seção 6) |
-| 17 | `docs/ws-kit.md` | `100644` | 6772 | `620c32f278b155245f94339407e06a2ac05007b2` | `f36d176ec2a3a358a78fc4a77d33e9d0c69c1f3083f5524f1f909ecbbf20b1d6` | bloco (seção 6) |
-| 18 | `repos.example.txt` | `100644` | 221 | `10220c1f43b6316606db7b2aa728a7350562dc31` | `20cccfa1bc1e51acd05ab9c7c69a5efa244f09276c4840d979a803b4cd085072` | bloco (seção 6) |
-| 19 | `tests/test_ws.py` | `100644` | 10128 | `6750ab63bbe4e6abf1b76613a84c68c1d8b1b49e` | `3790eda395c2dce26eb0595842fe178fb90298e695acd2cfb6020244455444c1` | bloco (seção 6) |
-| 20 | `ws` | `100755` | 932 | `a0c58027664e44643f323f2e78de7962a7fdd274` | `f9a3aa2bac36c7d88adbb18f3af9c6e3a94c9752e57922c0da0d60e094456003` | bloco (seção 6) |
-| 21 | `ws.cmd` | `100644` | 710 | `2835fea9776fa96e016b7b813871fe1a3e038f06` | `bdbf24c86ed5d75b82d8b2275eca1b74655b444007040771547919676f85fb02` | bloco (seção 6) |
-| 22 | `ws.py` | `100755` | 71779 | `0346e90850504a1d89db8b249c7bebc82fa2ee2c` | `756107480e4a2df0d30f6525d2a4732bbceda51ae3fa5884adabd6639dcea567` | bloco (seção 6) |
-| 23 | `docs/REBUILD.md` | `100644` | — | — | — | **este documento**, copiado byte a byte (seção 0, item 8) |
+| # | Caminho | Modo | Bytes | git blob SHA-1 | SHA-256 |
+|---|---|---|---|---|---|
+| 1 | `.claude/commands/bootstrap.md` | `100644` | 369 | `afafa75cd84f984d9bcccf5a74fb7b823ca3e491` | `b78a8d815f896baf355fa2cabe2ef48db5d64bd9e40892bf039518f2a17667f3` |
+| 2 | `.claude/commands/workspace-init.md` | `100644` | 5127 | `0f56098d3fdc56f009bbfbe15de6823bdbe8cef2` | `e91bb1fe2f7105c6c323a96167b35672187b11b7beb87196377e4432a9e406e9` |
+| 3 | `.gitattributes` | `100644` | 39 | `4b887bf0f0d287bea91fabb7e143fe0b4ca46a20` | `61ed2c4effbbe5060e2a745e9e8416080aa5cc7bc0e3eda2cd1bc7feefc994ff` |
+| 4 | `.github/workflows/ci.yml` | `100644` | 794 | `ba7b52dd752d7cc9ce5047b45c4b9b50b4503c5c` | `c6271be198daab352e2a9c07cc13d8dfaa9ccdfa55f638599b603c76e7e0c440` |
+| 5 | `.gitignore` | `100644` | 239 | `d77f376e15a74e6ae52c134ca1347e6f2bc9c387` | `0404e8f685d6354991f80feaa73916e481fbd3548067ca6ff5ae9743a3fd791c` |
+| 6 | `LICENSE` | `100644` | 1071 | `cc4e72fbabd2a14dd74d57d5f1c438b8ebeb282f` | `a59addca8a064e9ef77d997443fab073963ad2afc397b029536897e11f47ad63` |
+| 7 | `README.md` | `100644` | 4325 | `78a93858180a8418496de39c262d3c7d293a5319` | `fabb68ffcfdec195b47ed3c4d98c9405d266350e3d7268a9ed893f54ba1b4fe0` |
+| 8 | `docs/agent-init.md` | `100644` | 9062 | `45381adf7073442bc133e9dba63b74fe35d7a578` | `73cad071c5d918cf700039d9e5858f7cf0be31ae567da6fce6ec14e53cf2f775` |
+| 9 | `docs/ws-kit.md` | `100644` | 8140 | `dd49bda18a30c543fb87b7be984171a3107443f5` | `92ea74b631dd972650bcf9b2e30e0ca88bedd38fc60d389acb97581525a480f1` |
+| 10 | `repos.example.txt` | `100644` | 221 | `10220c1f43b6316606db7b2aa728a7350562dc31` | `20cccfa1bc1e51acd05ab9c7c69a5efa244f09276c4840d979a803b4cd085072` |
+| 11 | `tests/test_ws.py` | `100644` | 14680 | `f7f474a799cdb35b2e46dee6264c5d1decd0ce1d` | `1632f924dc2ec62576b361f75519d1a24654d914b96b9676c9282aafa13dff46` |
+| 12 | `tools/gen_rebuild_md.py` | `100644` | 18038 | `819cbf59e94a326be10d34762afb9850b48370ae` | `29ecfef36a2df76b9c914d4dae22fa8e537fbf8f6206611c9aab05d4255bbf94` |
+| 13 | `tools/rebuild_ws.py` | `100644` | 4445 | `c01e4849184fb467192226676afb56f6be9a53fc` | `e24529d8aa18edb77e3e5e86959efb00301508e160d1834ca22a911fadeee09e` |
+| 14 | `ws` | `100755` | 496 | `24d5d8f302fa9e2dbe0765cf2dbd9efeb3ce3e44` | `21796c9062e79ed3a6455eaaa2b8a7b5096dfc8d2143af4edb88729b91d095da` |
+| 15 | `ws.cmd` | `100644` | 581 | `cb8f79cef3cbb69a477433bdd7830dc2adb12d4e` | `a0a8b11b4e317d18636688e4c207b46de8c62be5f5abe7170ceffbbc3d4f9633` |
+| 16 | `ws.py` | `100755` | 73362 | `bc0380abfc8d4014ce1d5644278710d9c76b51bd` | `9185347750321fbd1655569fe339831410695ced097f6c03cdfc32fe3dda2374` |
+| 17 | `docs/REBUILD.md` | `100644` | — | — | — (este documento, seção 0, item 8) |
 
-<!-- ws-rebuild:tree sha1="8651c618564ef60e82606257d2d55c2d7a32021a" commit="2185dbca65671379d551c6e111597fb2fb705672" files="22" self="docs/REBUILD.md" -->
+<!-- ws-rebuild:tree sha1="4557358225676235ca09b8e499b038968667de84" commit="ebdaaff418aa57b77d18dbd97ba8dde12074fe24" files="16" self="docs/REBUILD.md" -->
 
 ## 4. DNA do workspace (o que cada peça faz e por que existe)
 
 Esta seção explica o comportamento para que o agente entenda o que está reconstruindo. Ela **não
-substitui** os arquivos: em qualquer dúvida, o conteúdo literal da seção 6 vence.
+substitui** os arquivos: em qualquer dúvida, o conteúdo literal da seção 5 vence.
 
 ### 4.1 O que é
 
-Um kit **genérico de workspace multi-repositório** para humanos e agentes de código (Claude Code,
-OpenCode, Codex). O workspace é um repositório **só de configuração** que fica **ao lado** dos
-repositórios de produto (`projects/meuproduto-workspace/`, `projects/meuproduto-api/`, ...) e os
-explica: mapa, regras, relações, checks, portas, permissões e scripts de sessão. Ele nunca contém
-código de produto e nunca edita os repositórios de produto.
+Um kit **genérico de workspace multi-repositório** para humanos e o **Claude Code**. O workspace é
+um repositório **só de configuração** que fica **ao lado** dos repositórios de produto
+(`projects/meuproduto-workspace/`, `projects/meuproduto-api/`, ...) e os explica: mapa, regras,
+relações, checks, portas, permissões e scripts de sessão. Ele nunca contém código de produto e
+nunca edita os repositórios de produto. Todo o trabalho segue o **fluxo principal das skills do
+Matt Pocock** (plugin `mattpocock-skills@claude-plugins-official`). Não há suporte a OpenCode nem
+Codex.
 
-### 4.2 Núcleo: `ws.py` (versão `1.1.0`, só biblioteca padrão, Python 3.9+)
+### 4.2 Núcleo: `ws.py` (versão `1.2.0`, só biblioteca padrão, Python 3.9+)
 
-- **Raiz do workspace**: a pasta do `ws.py`; quando roda empacotado (PyInstaller), a pasta acima de
-  `bin/`, ou `WS_ROOT` se definido. Manifesto: `workspace.json` nessa raiz.
-- **Subcomandos**: `init` (clona o que faltar, detecta, gera), `add`, `remove` (tira do manifesto, não
-  apaga checkout), `refresh` (re-detecta e regenera só os blocos gerados), `clone` (máquina nova, a
-  partir do `workspace.json`), `status [--no-fetch]` (início de sessão: fetch + branch/dirty),
-  `verify <alias|pasta> [--full]` (roda checks; logs em `evidence/`), `worktree <alias> <branch>
-  [--base main]` (cria em `.worktrees/<alias>/<slug>`), `doctor` (ferramentas instaladas?), `show
-  [alias]` (imprime detecção), `--version`.
-- **Formas de apontar um repo**: caminho local, URL git de qualquer host, `owner/repo` (GitHub), nome
-  solto ao lado do workspace ou com `--owner`. Opções: `--parent`, `--depth`, `--no-clone`,
+- **Raiz do workspace**: a pasta do `ws.py`, ou `WS_ROOT` se definido. Manifesto: `workspace.json`.
+- **Subcomandos**: `init` (clona o que faltar, detecta, gera), `add`, `remove` (tira do manifesto,
+  não apaga checkout), `refresh` (re-detecta e regenera só os blocos gerados), `clone` (máquina
+  nova, a partir do `workspace.json`), `status [--no-fetch]` (fetch + branch/dirty), `verify
+  <alias|pasta> [--full]` (roda checks; logs em `evidence/`), `worktree <alias> <branch> [--base
+  main]` (cria em `.worktrees/<alias>/<slug>`), `doctor`, `show [alias]`, `--version`.
+- **Formas de apontar um repo**: caminho local, URL git de qualquer host, `owner/repo` (GitHub),
+  nome solto ao lado do workspace ou com `--owner`. Opções: `--parent`, `--depth`, `--no-clone`,
   `--dry-run`, `--project`, `--file repos.txt`.
 - **Detecção determinística por repo**: stack/ferramenta (npm/pnpm/yarn/bun, Maven/Gradle com
-  wrappers, Go, pip/uv/poetry/pipenv, Cargo, .NET, Flutter, Terraform), frameworks pelas
-  dependências, monorepos/multimódulo como membros, papel (frontend/backend/fullstack/infra/
-  library/docs/assets, com dicas de nome), checks rápidos e completos, portas (Spring
-  `server.port`, `--port`/`PORT=`, `EXPOSE`, `ports:` do compose, senão porta padrão do
-  framework), **só os nomes** das variáveis dos `.env.example` (o `.env` real nunca é lido),
-  Docker/CI/deploy, contratos (OpenAPI/AsyncAPI/proto), docs de agente. Limites: varredura até
-  `MAX_FILES = 25000` arquivos, leitura até 512 KiB por arquivo, ignora diretórios de build/deps.
+  wrappers, Go, pip/uv/poetry/pipenv, Cargo, .NET, Flutter, Terraform), frameworks, monorepos como
+  membros, papel (frontend/backend/fullstack/infra/library/docs/assets), checks rápidos e
+  completos, portas, **só os nomes** das variáveis dos `.env.example` (o `.env` real nunca é lido),
+  Docker/CI/deploy, contratos (OpenAPI/AsyncAPI/proto), docs de agente do próprio repo.
 - **Relações entre repos**: pacote usado por outro, `build: ../outro` no compose, nome citado em
   README/CI/Terraform/compose, frontend com `*_API_URL` e um único backend (inferida), infra única +
   repos com Dockerfile (inferida). Inferidas vão marcadas e caem no `OPS-QUEUE.md`.
-- **Arquivos gerados num workspace real** (não versionados neste kit): `workspace.json`,
-  `AGENTS.md`, `CLAUDE.md` (`@AGENTS.md`), `GLOSSARY-MAP.md`, `OPS-QUEUE.md`, `README.md` (substitui
-  o do kit, que começa com `<!-- ws:kit-readme -->`), `opencode.jsonc` (gerenciado enquanto a 1ª
-  linha for `// ws:managed`), `.claude/settings.json` (mesclado, preserva regras do usuário).
+- **Arquivos gerados num workspace real** (não versionados neste kit): `workspace.json`, `AGENTS.md`
+  (mapa + regras de ouro + **Como o trabalho flui** com o fluxo do Matt + **Contexto e tokens**),
+  `CLAUDE.md` (`@AGENTS.md` + aponta o `/workspace-init`), `GLOSSARY-MAP.md` (índice de contextos no
+  formato das skills do Matt: `## Contexts` com um contexto por repo apontando para
+  `contexts/<alias>/GLOSSARY.md`, e `## Relationships` com as relações detectadas), `OPS-QUEUE.md`,
+  `README.md` (substitui o do kit, que começa com `<!-- ws:kit-readme -->`), `.claude/settings.json`
+  (mesclado, preserva regras do usuário).
 - **Regra de ouro do `refresh`**: só reescreve o texto entre `<!-- ws:begin NOME -->` e
-  `<!-- ws:end NOME -->`; todo o resto escrito pelo humano/agente é preservado. No manifesto,
-  `detect` é refeito; `alias`, `purpose`, `path`, `remote`, `base` pertencem ao usuário.
-- **Segurança embutida**: settings negam leitura de `.env`, `*.tfvars`, `*.pem`, `*.key`, negam
+  `<!-- ws:end NOME -->` (`repos`, `contexts`, `detected`, `readme-repos`); o resto é preservado.
+  No manifesto, `detect` é refeito; `alias`, `purpose`, `path`, `remote`, `base` são do usuário.
+- **Segurança embutida**: o settings nega leitura de `.env`, `*.tfvars`, `*.pem`, `*.key`, nega
   `git push --force`/`-f` e `gh pr merge`; `terraform apply/destroy` e `git push` pedem
   confirmação. `.worktrees/` e `evidence/` são ignorados pelo git.
-- **Windows**: força saída UTF-8 (`_utf8_stdio`) para não quebrar com acentos no console.
 
-### 4.3 Wrappers: rodar em qualquer máquina sem instalar nada
+### 4.3 Wrappers: autocontido, sem nada a baixar
 
 - `ws` (sh, `100755`): tenta `python3` e depois `python` com versão ≥ 3.9 → `exec` no `ws.py`;
-  senão escolhe o binário de `bin/` por `uname` (`Linux-x86_64` → `ws-linux-x64`, `Darwin-arm64` →
-  `ws-macos-arm64`, `MINGW*/MSYS*/CYGWIN*` → `ws.exe`), garante `+x` e roda com `WS_ROOT`; senão
-  erro apontando para `docs/agent-init.md`, saída 1.
-- `ws.cmd` (Windows): tenta `py -3`, depois `python` (≥ 3.9), depois `bin\ws.exe` com `WS_ROOT`
-  (a pasta do wrapper sem a barra final); senão erro e `exit /b 1`.
-- Terceira via: `docs/agent-init.md`, roteiro para o agente gerar os mesmos arquivos à mão quando
-  nada pode ser executado.
+  senão erro apontando para `docs/agent-init.md`, saída 1.
+- `ws.cmd` (Windows): tenta `py -3`, depois `python` (≥ 3.9); senão erro e `exit /b 1`.
+- Sem Python: `docs/agent-init.md`, roteiro para o Claude Code gerar os mesmos arquivos à mão,
+  copiando os templates literais do `ws.py`.
 
-### 4.4 Binários (`bin/`)
+### 4.4 Claude Code e as skills do Matt Pocock
 
-`ws.exe`, `ws-linux-x64`, `ws-macos-arm64`: `ws.py` empacotado com PyInstaller 6.11.1, Python 3.12
-embutido. `bin/SHA256SUMS` lista os hashes; `bin/VERSION` = versão do `ws.py` + commit curto de
-origem do build. São reconstruídos e commitados pelo bot no workflow `build-binaries`.
+- `/bootstrap`: roda `ws status`, reporta literalmente e para.
+- `/workspace-init` (a aplicação com o agente): roda `ws refresh`/`init` e `show`, lê os repos de
+  forma limitada, completa `purpose`, **Contratos cross-repo** com diagrama ASCII e o
+  `OPS-QUEUE.md`; depois **configura as skills do Matt** no lugar do `/setup-matt-pocock-skills`:
+  confere o plugin, pergunta o rastreador de issues (padrão: as issues de cada repositório de
+  produto, com `gh -R <owner/repo>`), escreve `docs/agents/issue-tracker.md`,
+  `docs/agents/domain.md` (multi-contexto: `contexts/<alias>/` no workspace, decisões entre repos
+  em `docs/adr/`), `docs/agents/triage-labels.md` se a skill `triage` existir, e a seção
+  `## Agent skills` do `CLAUDE.md`. Nunca cria glossário nem ADR antecipadamente (são criados sob
+  demanda por `/domain-modeling`).
+- **Fluxo principal** gravado no `AGENTS.md`: `/grill-with-docs` → (`/to-spec` → `/to-tickets` se
+  não couber numa sessão) → `/implement` (`ws worktree` → `/tdd` → `ws verify --full` →
+  `/code-review`) → `/pr` (um PR por repositório) → `/retro`. Entradas laterais: `/triage`,
+  `/diagnosing-bugs`, `/wayfinder`; `/wizard` para passos humanos; `/ask-matt` como roteador.
 
-### 4.5 Integração com agentes
+### 4.5 CI
 
-- `/bootstrap` (Claude Code e OpenCode): roda `ws status`, reporta literalmente e para.
-- `/workspace-init`: o agente roda `ws refresh`/`init` e `show`, lê os repos de forma limitada e
-  completa o que a detecção não sabe — `purpose` de cada repo, **Contratos cross-repo** com
-  diagrama ASCII, `GLOSSARY-MAP.md`, "Itens manuais" e confirmação das relações inferidas no
-  `OPS-QUEUE.md` — e roda `refresh` de novo. Nunca edita blocos gerados nem os repos de produto.
+`ci.yml`: `python -m unittest discover -s tests -v` em ubuntu/windows/macos com Python 3.13, mais
+ubuntu-22.04 com 3.9 e windows com 3.10; macOS não bloqueia (`continue-on-error`).
 
-### 4.6 CI
+### 4.6 Testes
 
-- `ci.yml`: `python -m unittest discover -s tests -v` em ubuntu/windows/macos com Python 3.13, mais
-  ubuntu-22.04 com 3.9 e windows com 3.10; macOS não bloqueia (`continue-on-error`).
-- `build-binaries.yml`: em push na `main` que toque `ws.py` ou o próprio workflow (ou manual),
-  builda os três binários, faz smoke test (`--version` + `init` real num repo demo), e um job
-  final copia para `bin/`, gera `SHA256SUMS` e `VERSION`, marca `+x` e commita como
-  `github-actions[bot]` com `[skip ci]`. macOS é opcional; Windows e Linux são obrigatórios.
+`tests/test_ws.py` (unittest, sem dependências), 18 testes: `test_roles`, `test_node_details`, `test_kotlin_spring`, `test_terraform_modules_are_members`, `test_monorepo_members`, `test_go`, `test_relations`, `test_generated_files`, `test_refresh_keeps_manual_text`, `test_no_other_agents_mentioned`, `test_glossary_map_is_a_matt_context_index`, `test_agents_md_follows_matt_main_flow`, `test_refresh_keeps_manual_text_in_glossary_map`, `test_refresh_leaves_glossary_map_without_block_alone`, `test_status_and_worktree`, `test_no_prebuilt_binaries_or_other_agents`, `test_workspace_init_sets_up_matt_skills`, `test_ws_root_env`.
 
-### 4.7 Testes
+### 4.7 Ferramentas do próprio kit
 
-`tests/test_ws.py` (unittest, sem dependências), 11 testes: papéis, detalhes Node, Kotlin/Spring,
-módulos Terraform como membros, membros de monorepo, Go, relações, arquivos gerados, `refresh`
-preservando texto manual, `status` + `worktree`, e override da raiz por `WS_ROOT`. Precisam passar
-no resultado reconstruído.
+`tools/gen_rebuild_md.py` gera este documento a partir do commit atual; `tools/rebuild_ws.py` é a
+ferramenta de reconstrução embutida na seção 7.
 
 ### 4.8 Convenções do repositório
 
-`.gitattributes`: tudo `text=auto eol=lf`, `*.cmd` com CRLF no checkout, `bin/*` binário (exceto
-`SHA256SUMS` e `VERSION`, texto LF). `.gitignore`: worktrees, evidence, `.env*` (exceto
-`.env.example`), `*.tfvars` (exceto `.example`), caches Python, arquivos de SO/editor e
-`.claude/settings.local.json`. Licença MIT. README, docs e templates gerados em português (pt-BR);
-comandos de agente, workflows e ajuda do CLI em inglês — mantenha cada idioma onde está.
+`.gitattributes`: tudo `text=auto eol=lf`, `*.cmd` com CRLF no checkout. `.gitignore`: worktrees,
+evidence, `.env*` (exceto `.env.example`), `*.tfvars` (exceto `.example`), caches Python, arquivos
+de SO/editor e `.claude/settings.local.json`. Licença MIT. README, docs e templates gerados em
+português (pt-BR); comandos de agente, workflows e ajuda do CLI em inglês — mantenha cada idioma
+onde está.
 
-## 5. Binários de `bin/` (download fixado + conferência)
-
-Baixe de exatamente estas URLs (fixadas no commit, não na branch) e confira os hashes. Não use
-`main` na URL: a branch pode mudar.
-
-- `bin/ws-linux-x64` — modo `100755`, 20184968 bytes, SHA-256 `dab066a57296b634b7769a228cc9646b37b7335aace5a2233b9bc74d44cb69ab`
-  https://raw.githubusercontent.com/rodolfolubeck/generic-workspace/2185dbca65671379d551c6e111597fb2fb705672/bin/ws-linux-x64
-<!-- ws-rebuild:binary path="bin/ws-linux-x64" mode="100755" bytes="20184968" git-blob-sha1="c96d9d78570c5a291ca29e0673f088877b677465" sha256="dab066a57296b634b7769a228cc9646b37b7335aace5a2233b9bc74d44cb69ab" url="https://raw.githubusercontent.com/rodolfolubeck/generic-workspace/2185dbca65671379d551c6e111597fb2fb705672/bin/ws-linux-x64" -->
-
-- `bin/ws-macos-arm64` — modo `100755`, 7379792 bytes, SHA-256 `9e699b29da0a9d63471f80cb379ed5e95448a13b245e9411d539afb1c36ed4a2`
-  https://raw.githubusercontent.com/rodolfolubeck/generic-workspace/2185dbca65671379d551c6e111597fb2fb705672/bin/ws-macos-arm64
-<!-- ws-rebuild:binary path="bin/ws-macos-arm64" mode="100755" bytes="7379792" git-blob-sha1="db7ae4d58911d34d63038eaba360d9af6c039aeb" sha256="9e699b29da0a9d63471f80cb379ed5e95448a13b245e9411d539afb1c36ed4a2" url="https://raw.githubusercontent.com/rodolfolubeck/generic-workspace/2185dbca65671379d551c6e111597fb2fb705672/bin/ws-macos-arm64" -->
-
-- `bin/ws.exe` — modo `100644`, 8331563 bytes, SHA-256 `dc9083eed0d7aea39c5cab42baf67e4db881516886ae0a424be0bada6a44e883`
-  https://raw.githubusercontent.com/rodolfolubeck/generic-workspace/2185dbca65671379d551c6e111597fb2fb705672/bin/ws.exe
-<!-- ws-rebuild:binary path="bin/ws.exe" mode="100644" bytes="8331563" git-blob-sha1="0b17a942e7cc9a727c4847f4187f0923ad7664ad" sha256="dc9083eed0d7aea39c5cab42baf67e4db881516886ae0a424be0bada6a44e883" url="https://raw.githubusercontent.com/rodolfolubeck/generic-workspace/2185dbca65671379d551c6e111597fb2fb705672/bin/ws.exe" -->
-
-Sem acesso a `raw.githubusercontent.com`: `git clone https://github.com/rodolfolubeck/generic-workspace.git tmp` e
-`git -C tmp checkout 2185dbca65671379d551c6e111597fb2fb705672 -- bin/`, depois copie os três arquivos e confira os hashes.
-
-## 6. Conteúdo literal de cada arquivo
+## 5. Conteúdo literal de cada arquivo
 
 Formato de cada entrada: um marcador HTML `ws-rebuild:file` com os metadados, a linha de abertura
 (4+ crases + linguagem), o conteúdo exato, a linha de fechamento (mesmas crases) e o marcador
-`ws-rebuild:end`. O número de crases de cada bloco é maior que qualquer sequência de crases
-dentro do arquivo, então nada dentro do conteúdo fecha o bloco.
+`ws-rebuild:end`. O número de crases de cada bloco é maior que qualquer sequência de crases dentro
+do arquivo, então nada dentro do conteúdo fecha o bloco.
 
 ### `.claude/commands/bootstrap.md`
 
-Modo `100644` · 369 bytes · termina com quebra de linha: sim. Idêntico byte a byte a `.opencode/command/bootstrap.md`.
+Modo `100644` · 369 bytes · termina com quebra de linha: sim.
 
 <!-- ws-rebuild:file path=".claude/commands/bootstrap.md" mode="100644" bytes="369" git-blob-sha1="afafa75cd84f984d9bcccf5a74fb7b823ca3e491" sha256="b78a8d815f896baf355fa2cabe2ef48db5d64bd9e40892bf039518f2a17667f3" trailing-newline="yes" -->
 ````markdown
@@ -312,25 +263,25 @@ session should proceed (missing ones can be cloned with `ws clone`).
 
 ### `.claude/commands/workspace-init.md`
 
-Modo `100644` · 2266 bytes · termina com quebra de linha: sim. Idêntico byte a byte a `.opencode/command/workspace-init.md`.
+Modo `100644` · 5127 bytes · termina com quebra de linha: sim.
 
-<!-- ws-rebuild:file path=".claude/commands/workspace-init.md" mode="100644" bytes="2266" git-blob-sha1="e81431977bfb21406645b61281bba59d9644ee99" sha256="7c7e88badf15b6bb64e77f16be3c2ca9ec978393e2dd64e69cb85a94571f70f3" trailing-newline="yes" -->
+<!-- ws-rebuild:file path=".claude/commands/workspace-init.md" mode="100644" bytes="5127" git-blob-sha1="0f56098d3fdc56f009bbfbe15de6823bdbe8cef2" sha256="e91bb1fe2f7105c6c323a96167b35672187b11b7beb87196377e4432a9e406e9" trailing-newline="yes" -->
 ````markdown
 ---
-description: Read every repository of this workspace and complete the parts the detector cannot know (purposes, cross-repo contracts, glossary, pending decisions).
+description: Apply the workspace with the agent - read every repository, complete what the detector cannot know (purposes, cross-repo contracts, pending decisions) and set up the Matt Pocock skills flow.
 ---
 
-You are completing a multi-repo workspace that `ws.py` already scaffolded. Extra
-instructions from the user, if any: $ARGUMENTS
+You are applying a multi-repo workspace that `ws.py` scaffolds. Extra instructions from the
+user, if any: $ARGUMENTS
 
-0. Run the kit through its wrapper: `ws.cmd` on Windows, `./ws` elsewhere (they use Python or
-   the standalone binary in `bin/`). If neither can run on this machine, follow
-   `docs/agent-init.md` instead of steps 1 and 4 and write the files yourself.
-1. Run `ws refresh` (or `ws init ...` if `workspace.json` is missing and the
-   user named repositories), then `ws show`. Read `AGENTS.md`, `workspace.json` and
+0. Run the kit through its wrapper: `ws.cmd` on Windows, `./ws` elsewhere. It only needs
+   Python 3.9+ (standard library; nothing to install or download). If the machine has no
+   Python, follow `docs/agent-init.md` instead of steps 1 and 5 and write the files yourself.
+1. Run `ws refresh` (or `ws init ...` if `workspace.json` is missing and the user named
+   repositories), then `ws show`. Read `AGENTS.md`, `workspace.json`, `GLOSSARY-MAP.md` and
    `OPS-QUEUE.md`.
-2. For each repository in `workspace.json`, read — in a bounded way, grep first, never the whole
-   tree — its `AGENTS.md`/`CLAUDE.md`/`README.md`, its entry points, routes/controllers, API
+2. For each repository in `workspace.json`, read - in a bounded way, grep first, never the whole
+   tree - its `AGENTS.md`/`CLAUDE.md`/`README.md`, its entry points, routes/controllers, API
    clients, message topics/queues, shared packages, `.env.example` key names, Dockerfiles, CI and
    Terraform. Never open a real `.env`, `*.tfvars` or key file.
 3. Fill, in pt-BR:
@@ -338,140 +289,58 @@ instructions from the user, if any: $ARGUMENTS
    - **Contratos cross-repo** in `AGENTS.md`: who exposes what to whom (HTTP endpoints and base
      URL variables, events/topics, shared packages, database ownership), where each secret lives
      and who injects it, who deploys what. Cite file paths. Replace the `_(a preencher)_` bullets;
-   - a short ASCII flow diagram under **Contratos cross-repo** (browser → ui → api → db…);
-   - **GLOSSARY-MAP.md**: the domain terms that appear in more than one repo, with canonical source
-     paths; remove the example row;
+   - a short ASCII flow diagram under **Contratos cross-repo** (browser -> ui -> api -> db...);
    - **OPS-QUEUE.md** "Itens manuais": decisions/credentials a human must provide. Confirm or
      reject each inferred relation listed in the `detected` block.
-4. Run `ws refresh` again so purposes flow into the generated blocks.
-5. Never edit text between `<!-- ws:begin ... -->` and `<!-- ws:end ... -->` (it is regenerated),
+4. Set up the Matt Pocock skills. This step replaces `/setup-matt-pocock-skills` for a multi-repo
+   workspace; do not run that skill here. Ask one question at a time, recommended answer first.
+   a. **Plugin.** Check that the `mattpocock-skills` plugin is installed (its skills, such as
+      `grill-with-docs`, `tdd` and `code-review`, are available to you). If it is not, stop this
+      step and ask the user to run `/plugin install mattpocock-skills@claude-plugins-official`,
+      then `/workspace-init` again. Its seed templates live in the plugin's
+      `setup-matt-pocock-skills` skill folder (find it under `~/.claude/plugins/`); read them.
+   b. **Issue tracker.** This workspace holds no product code, so issues belong to the product
+      repositories. Recommend each repository's own GitHub Issues when its `remote` is on GitHub
+      (GitLab Issues via `glab` when it is on GitLab); the alternatives are local markdown under
+      `.scratch/<feature>/` in this workspace, or another tracker the user describes in one
+      paragraph. Write `docs/agents/issue-tracker.md` from the matching seed template, adapted:
+      a table `alias | tracker | target` (`owner/repo` derived from each repo's `remote` URL in
+      `workspace.json`); every
+      `gh`/`glab` command carries `-R <owner/repo>` of the repository the work is about; work that
+      spans repositories is one issue per repository, each linking the others.
+   c. **Triage labels.** Only if the `triage` skill is installed: ask whether to keep the default
+      labels (recommended: yes). Write `docs/agents/triage-labels.md` from the seed and create
+      the labels missing in each repository's tracker (`gh label create -R <owner/repo>`, or
+      `glab label create -R <owner/repo>` on GitLab).
+   d. **Domain docs.** Multi-context, fixed, no question: write `docs/agents/domain.md` from the
+      seed `domain.md`, adapted: `GLOSSARY-MAP.md` at the workspace root lists one context per
+      repository; each context's `GLOSSARY.md` and ADRs live in this workspace under
+      `contexts/<alias>/` (`GLOSSARY.md`, `docs/adr/`), never inside the product repositories;
+      decisions that span repositories go in `docs/adr/` at the workspace root. They are created
+      lazily by `/domain-modeling`: do not create any glossary or ADR now.
+   e. **`## Agent skills`** block in `CLAUDE.md`: add it, or update it in place if it exists, with
+      one line each for `### Issue tracker`, `### Triage labels` (only when step c ran) and
+      `### Domain docs` ("multi-context: one context per repository, under `contexts/<alias>/`"),
+      each pointing at its `docs/agents/*.md` file. End the block with: "Never run
+      `/setup-matt-pocock-skills` in this workspace, even when a skill asks for it; re-run
+      `/workspace-init` instead."
+5. Run `ws refresh` again so purposes flow into the generated blocks.
+6. Never edit text between `<!-- ws:begin ... -->` and `<!-- ws:end ... -->` (it is regenerated),
    and never edit, commit or push inside the product repositories.
-6. Finish with a short report: what each repo is, the contracts you found, and what you could not
-   determine (put those in OPS-QUEUE.md).
+7. Finish with a short report: what each repo is, the contracts you found, what you could not
+   determine (put those in OPS-QUEUE.md), and how work starts from now on: `/grill-with-docs`
+   for the next idea or change, `/ask-matt` when unsure which skill fits.
 ````
 <!-- ws-rebuild:end -->
 
 ### `.gitattributes`
 
-Modo `100644` · 103 bytes · termina com quebra de linha: sim.
+Modo `100644` · 39 bytes · termina com quebra de linha: sim.
 
-<!-- ws-rebuild:file path=".gitattributes" mode="100644" bytes="103" git-blob-sha1="42bd56e985f1f55727e2cde813974d1c28e6ced0" sha256="cec0ea09a8d0c6002c23f7d335884f506412165506306bff5353448ce73a3669" trailing-newline="yes" -->
+<!-- ws-rebuild:file path=".gitattributes" mode="100644" bytes="39" git-blob-sha1="4b887bf0f0d287bea91fabb7e143fe0b4ca46a20" sha256="61ed2c4effbbe5060e2a745e9e8416080aa5cc7bc0e3eda2cd1bc7feefc994ff" trailing-newline="yes" -->
 ````text
 * text=auto eol=lf
 *.cmd text eol=crlf
-bin/* binary
-bin/SHA256SUMS text eol=lf
-bin/VERSION text eol=lf
-````
-<!-- ws-rebuild:end -->
-
-### `.github/workflows/build-binaries.yml`
-
-Modo `100644` · 4062 bytes · termina com quebra de linha: sim.
-
-<!-- ws-rebuild:file path=".github/workflows/build-binaries.yml" mode="100644" bytes="4062" git-blob-sha1="cafdc2160a08e5a04b6c8235f603f04fcec1f7e8" sha256="dc397e1aad8399ec2aa6c4a3048a53affb53d80c251bb5adf43bf5774a0742cd" trailing-newline="yes" -->
-````yaml
-name: build-binaries
-
-# Builds standalone `ws` executables (Python embedded via PyInstaller) and commits them to
-# bin/, so a plain `git clone` brings a working tool to machines that have no Python and
-# cannot download anything. Runs whenever ws.py changes on main, or by hand.
-on:
-  push:
-    branches: [main]
-    paths:
-      - ws.py
-      - .github/workflows/build-binaries.yml
-  workflow_dispatch:
-
-permissions:
-  contents: write
-
-concurrency:
-  group: build-binaries
-  cancel-in-progress: true
-
-jobs:
-  build:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - os: windows-latest
-            artifact: ws.exe
-            optional: false
-          - os: ubuntu-22.04 # older glibc = runs on more corporate Linux boxes
-            artifact: ws-linux-x64
-            optional: false
-          - os: macos-latest # macOS runner queues are flaky; never block the others on it
-            artifact: ws-macos-arm64
-            optional: true
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 20
-    continue-on-error: ${{ matrix.optional }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - run: python -m pip install --upgrade pyinstaller==6.11.1
-      - name: Build
-        shell: bash
-        run: |
-          python -m PyInstaller --onefile --clean --noconfirm --name ws ws.py
-          mkdir -p out
-          if [ "${{ runner.os }}" = "Windows" ]; then cp dist/ws.exe out/${{ matrix.artifact }}; else cp dist/ws out/${{ matrix.artifact }}; chmod +x out/${{ matrix.artifact }}; fi
-      - name: Smoke test (no Python on PATH for the binary's own work)
-        shell: bash
-        run: |
-          set -e
-          ./out/${{ matrix.artifact }} --version
-          tmp="$(mktemp -d)"
-          mkdir -p "$tmp/demo-api" "$tmp/demo-workspace/bin"
-          printf '{"name":"demo-api","scripts":{"test":"node --test"},"dependencies":{"express":"4"}}' > "$tmp/demo-api/package.json"
-          git -C "$tmp/demo-api" init -q
-          cp out/${{ matrix.artifact }} "$tmp/demo-workspace/bin/"
-          cd "$tmp/demo-workspace"
-          ./bin/${{ matrix.artifact }} init ../demo-api --no-clone
-          test -f AGENTS.md && test -f workspace.json
-          grep -q "demo-api" AGENTS.md
-      - uses: actions/upload-artifact@v4
-        with:
-          name: ${{ matrix.artifact }}
-          path: out/${{ matrix.artifact }}
-
-  commit:
-    needs: build
-    # Commit whatever was built, as long as Windows and Linux made it (macOS is optional).
-    if: ${{ !cancelled() }}
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          path: artifacts
-      - name: Place binaries in bin/
-        run: |
-          mkdir -p bin
-          for f in ws.exe ws-linux-x64; do
-            [ -f "artifacts/$f/$f" ] || { echo "required binary $f was not built"; exit 1; }
-          done
-          for f in ws.exe ws-linux-x64 ws-macos-arm64; do
-            if [ -f "artifacts/$f/$f" ]; then cp "artifacts/$f/$f" "bin/$f"; else echo "::warning::$f not rebuilt; keeping the previous one (if any)"; fi
-          done
-          chmod +x bin/ws-linux-x64 2>/dev/null; chmod +x bin/ws-macos-arm64 2>/dev/null || true
-          ( cd bin && sha256sum $(ls ws.exe ws-linux-x64 ws-macos-arm64 2>/dev/null) > SHA256SUMS )
-          echo "$(grep -m1 '^VERSION' ws.py | cut -d'"' -f2) $(git rev-parse --short HEAD)" > bin/VERSION
-      - name: Commit
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add bin/
-          for f in bin/ws-linux-x64 bin/ws-macos-arm64; do if [ -f "$f" ]; then git update-index --chmod=+x "$f"; fi; done
-          if git diff --cached --quiet; then echo "binaries unchanged"; exit 0; fi
-          git commit -m "chore(bin): rebuild standalone binaries [skip ci]"
-          git pull --rebase --quiet origin main
-          git push origin HEAD:main
 ````
 <!-- ws-rebuild:end -->
 
@@ -538,63 +407,6 @@ Thumbs.db
 ````
 <!-- ws-rebuild:end -->
 
-### `.opencode/command/bootstrap.md`
-
-Modo `100644` · 369 bytes · termina com quebra de linha: sim. Idêntico byte a byte a `.claude/commands/bootstrap.md`.
-
-<!-- ws-rebuild:file path=".opencode/command/bootstrap.md" mode="100644" bytes="369" git-blob-sha1="afafa75cd84f984d9bcccf5a74fb7b823ca3e491" sha256="b78a8d815f896baf355fa2cabe2ef48db5d64bd9e40892bf039518f2a17667f3" trailing-newline="yes" -->
-````markdown
----
-description: Sync the workspace and every repository (session start).
----
-
-Run `ws.cmd status` on Windows or `./ws status` elsewhere and report its output verbatim, then stop. Do not edit files or start
-other work. If a repository is MISSING, dirty or behind, quote that line and ask whether the
-session should proceed (missing ones can be cloned with `ws clone`).
-````
-<!-- ws-rebuild:end -->
-
-### `.opencode/command/workspace-init.md`
-
-Modo `100644` · 2266 bytes · termina com quebra de linha: sim. Idêntico byte a byte a `.claude/commands/workspace-init.md`.
-
-<!-- ws-rebuild:file path=".opencode/command/workspace-init.md" mode="100644" bytes="2266" git-blob-sha1="e81431977bfb21406645b61281bba59d9644ee99" sha256="7c7e88badf15b6bb64e77f16be3c2ca9ec978393e2dd64e69cb85a94571f70f3" trailing-newline="yes" -->
-````markdown
----
-description: Read every repository of this workspace and complete the parts the detector cannot know (purposes, cross-repo contracts, glossary, pending decisions).
----
-
-You are completing a multi-repo workspace that `ws.py` already scaffolded. Extra
-instructions from the user, if any: $ARGUMENTS
-
-0. Run the kit through its wrapper: `ws.cmd` on Windows, `./ws` elsewhere (they use Python or
-   the standalone binary in `bin/`). If neither can run on this machine, follow
-   `docs/agent-init.md` instead of steps 1 and 4 and write the files yourself.
-1. Run `ws refresh` (or `ws init ...` if `workspace.json` is missing and the
-   user named repositories), then `ws show`. Read `AGENTS.md`, `workspace.json` and
-   `OPS-QUEUE.md`.
-2. For each repository in `workspace.json`, read — in a bounded way, grep first, never the whole
-   tree — its `AGENTS.md`/`CLAUDE.md`/`README.md`, its entry points, routes/controllers, API
-   clients, message topics/queues, shared packages, `.env.example` key names, Dockerfiles, CI and
-   Terraform. Never open a real `.env`, `*.tfvars` or key file.
-3. Fill, in pt-BR:
-   - `purpose` of each repo in `workspace.json` (one sentence: what it is for, who uses it);
-   - **Contratos cross-repo** in `AGENTS.md`: who exposes what to whom (HTTP endpoints and base
-     URL variables, events/topics, shared packages, database ownership), where each secret lives
-     and who injects it, who deploys what. Cite file paths. Replace the `_(a preencher)_` bullets;
-   - a short ASCII flow diagram under **Contratos cross-repo** (browser → ui → api → db…);
-   - **GLOSSARY-MAP.md**: the domain terms that appear in more than one repo, with canonical source
-     paths; remove the example row;
-   - **OPS-QUEUE.md** "Itens manuais": decisions/credentials a human must provide. Confirm or
-     reject each inferred relation listed in the `detected` block.
-4. Run `ws refresh` again so purposes flow into the generated blocks.
-5. Never edit text between `<!-- ws:begin ... -->` and `<!-- ws:end ... -->` (it is regenerated),
-   and never edit, commit or push inside the product repositories.
-6. Finish with a short report: what each repo is, the contracts you found, and what you could not
-   determine (put those in OPS-QUEUE.md).
-````
-<!-- ws-rebuild:end -->
-
 ### `LICENSE`
 
 Modo `100644` · 1071 bytes · termina com quebra de linha: sim.
@@ -627,17 +439,17 @@ SOFTWARE.
 
 ### `README.md`
 
-Modo `100644` · 3358 bytes · termina com quebra de linha: sim.
+Modo `100644` · 4325 bytes · termina com quebra de linha: sim.
 
-<!-- ws-rebuild:file path="README.md" mode="100644" bytes="3358" git-blob-sha1="8cf24693a0d51628a05c7296bcfcf9d5c4e049a8" sha256="3a40cb52ad99123e2fd2e53bf7b3f312c172b7ac9ebf4cea17e13cdd2e45ef3c" trailing-newline="yes" -->
+<!-- ws-rebuild:file path="README.md" mode="100644" bytes="4325" git-blob-sha1="78a93858180a8418496de39c262d3c7d293a5319" sha256="fabb68ffcfdec195b47ed3c4d98c9405d266350e3d7268a9ed893f54ba1b4fe0" trailing-newline="yes" -->
 ````markdown
 <!-- ws:kit-readme -->
 # generic-workspace
 
-Kit genérico de **workspace multi-repositório** para humanos e agentes de código
-(Claude Code, OpenCode, Codex). Você passa os repositórios; o inicializador os **lê, entende
-e monta o workspace**: mapa (`AGENTS.md`), manifesto, relações entre repos, checks, portas,
-permissões do agente e scripts de sessão.
+Kit genérico de **workspace multi-repositório** para humanos e o **Claude Code**. Você passa os
+repositórios; o inicializador os **lê, entende e monta o workspace**: mapa (`AGENTS.md`),
+manifesto, relações entre repos, checks, portas, permissões do agente e scripts de sessão. O
+trabalho segue o **fluxo das skills do Matt Pocock** (`/grill-with-docs` → … → `/retro`).
 
 ```
 projects/
@@ -659,7 +471,7 @@ rm -rf .git && git init
 ./ws init ../meuproduto-api https://github.com/org/meuproduto-ui.git org/meuproduto-infra
 # Windows: ws.cmd init ..\meuproduto-api ...
 
-# 3. abra o agente nesta pasta e deixe-o completar contratos e glossário
+# 3. abra o Claude Code nesta pasta e aplique o workspace com o agente
 claude            # depois: /workspace-init
 ```
 
@@ -668,91 +480,87 @@ O `init` clona o que faltar ao lado do workspace, detecta cada repositório e ge
 | Arquivo | Para quê |
 |---|---|
 | `workspace.json` | manifesto (fonte de verdade; reproduz o workspace em outra máquina com `ws.py clone`) |
-| `AGENTS.md` | o mapa que os agentes leem: repos, papéis, stacks, checks, portas, relações, regras |
-| `CLAUDE.md` | importa o `AGENTS.md` no Claude Code |
-| `GLOSSARY-MAP.md` | uma palavra por conceito entre os repos |
+| `AGENTS.md` | o mapa: repos, papéis, stacks, checks, portas, relações, regras e o fluxo de trabalho |
+| `CLAUDE.md` | importa o `AGENTS.md`; recebe a seção `## Agent skills` no `/workspace-init` |
+| `GLOSSARY-MAP.md` | índice de contextos das skills do Matt: um contexto por repositório |
 | `OPS-QUEUE.md` | pendências humanas (env, conflitos de porta, relações a confirmar) |
-| `opencode.jsonc` | `references` + permissões para o OpenCode |
 | `.claude/settings.json` | repos liberados em `additionalDirectories` + segredos negados |
+
+O `/workspace-init` é a aplicação com o agente: ele lê os repositórios, completa propósitos e
+contratos entre eles e **configura as skills do Matt Pocock** — rastreador de issues de cada
+repositório (`docs/agents/issue-tracker.md`), labels de triagem, documentos de domínio
+(`docs/agents/domain.md`) e a seção `## Agent skills` do `CLAUDE.md`. Ele precisa do plugin
+`mattpocock-skills` (`/plugin install mattpocock-skills@claude-plugins-official`).
 
 ## Dia a dia
 
-```sh
-python ws.py status                      # início de sessão: fetch + branch/dirty de cada repo
-python ws.py worktree api feat/login     # edita num worktree, não no checkout principal
-python ws.py verify api --full           # roda os checks detectados; logs em evidence/
-python ws.py add ../meuproduto-docs      # novo repositório
-python ws.py refresh                     # re-detecta; seu texto fora dos blocos gerados fica
-python ws.py doctor                      # ferramentas necessárias instaladas?
+Todo trabalho segue o fluxo principal do Matt; na dúvida, `/ask-matt`.
+
+```text
+/bootstrap                  início de sessão (ws status: fetch + branch/dirty de cada repo)
+/grill-with-docs            afia a ideia; termos e ADRs ficam em contexts/<alias>/ e docs/adr/
+/to-spec → /to-tickets      quando não cabe numa sessão
+/implement                  ws worktree → /tdd → ws verify --full → /code-review
+/pr                         um PR por repositório
+/retro                      melhora o ambiente para a próxima vez
 ```
 
-## Roda em qualquer máquina, sem instalar nada
+Entradas laterais: `/triage` (issues que chegaram de fora), `/diagnosing-bugs` (algo quebrado),
+`/wayfinder` (esforço grande e nebuloso).
 
-O kit é autocontido no próprio repositório — um `git clone` traz tudo:
+```sh
+./ws status                      # fetch + branch/dirty de cada repo
+./ws worktree api feat/login     # edita num worktree, não no checkout principal
+./ws verify api --full           # roda os checks detectados; logs em evidence/
+./ws add ../meuproduto-docs      # novo repositório
+./ws refresh                     # re-detecta; seu texto fora dos blocos gerados fica
+./ws doctor                      # ferramentas necessárias instaladas?
+```
+
+## Autocontido
+
+O kit é um repositório de texto: `git clone` traz tudo e nada é baixado depois.
 
 | Situação da máquina | Como roda |
 |---|---|
-| Tem Python 3.9+ | `ws.cmd …` (Windows) ou `./ws …` usam o `ws.py` (só biblioteca padrão) |
-| Sem Python | os mesmos `ws.cmd`/`./ws` caem nos executáveis de `bin/` (`ws.exe`, `ws-linux-x64`, `ws-macos-arm64`), com o Python embutido |
-| Não pode rodar nada | o agente monta o workspace seguindo [`docs/agent-init.md`](docs/agent-init.md) |
-
-Só o `git` é necessário (e, no `init`, acesso aos repositórios). Os executáveis são gerados pelo
-GitHub Actions a cada mudança no `ws.py` e conferidos em `bin/SHA256SUMS`.
+| Tem Python 3.9+ | `./ws …` ou `ws.cmd …` rodam o `ws.py` (só biblioteca padrão) |
+| Sem Python | o agente monta o workspace seguindo [`docs/agent-init.md`](docs/agent-init.md) |
 
 Detalhes do que é detectado, do que é regenerado e do papel do agente:
-[`docs/ws-kit.md`](docs/ws-kit.md).
+[`docs/ws-kit.md`](docs/ws-kit.md). Para reconstruir este kit byte a byte a partir de um único
+arquivo: [`docs/REBUILD.md`](docs/REBUILD.md).
 
 ## Desenvolver o kit
 
 ```sh
 python -m unittest discover -s tests -v
+python tools/gen_rebuild_md.py      # depois de commitar: regenera docs/REBUILD.md
 ```
 
 Licença MIT.
 ````
 <!-- ws-rebuild:end -->
 
-### `bin/SHA256SUMS`
-
-Modo `100644` · 233 bytes · termina com quebra de linha: sim.
-
-<!-- ws-rebuild:file path="bin/SHA256SUMS" mode="100644" bytes="233" git-blob-sha1="4a3a08ff418a9d5ade89275eb041c74a849ec5b9" sha256="fa82ea511f4acccdaf62b5f84d84dd1861809bbe646f81b308918eb6a695260f" trailing-newline="yes" -->
-````text
-dab066a57296b634b7769a228cc9646b37b7335aace5a2233b9bc74d44cb69ab  ws-linux-x64
-9e699b29da0a9d63471f80cb379ed5e95448a13b245e9411d539afb1c36ed4a2  ws-macos-arm64
-dc9083eed0d7aea39c5cab42baf67e4db881516886ae0a424be0bada6a44e883  ws.exe
-````
-<!-- ws-rebuild:end -->
-
-### `bin/VERSION`
-
-Modo `100644` · 14 bytes · termina com quebra de linha: sim.
-
-<!-- ws-rebuild:file path="bin/VERSION" mode="100644" bytes="14" git-blob-sha1="4021c3984699ef4ab49d6c61d85cb9b6eb040ab4" sha256="a34d9b4c3afe31b1026790ded0fdec2f4a29eed754ab9505c995e38df9660c6a" trailing-newline="yes" -->
-````text
-1.1.0 e1d300b
-````
-<!-- ws-rebuild:end -->
-
 ### `docs/agent-init.md`
 
-Modo `100644` · 8505 bytes · termina com quebra de linha: sim.
+Modo `100644` · 9062 bytes · termina com quebra de linha: sim.
 
-<!-- ws-rebuild:file path="docs/agent-init.md" mode="100644" bytes="8505" git-blob-sha1="a58a92eb42252ea009f88705b0151997d62b253b" sha256="a2868bed50aaff19c3b2c913aebfaa444c9c86ce3b8d861f87d310f20abb4ab0" trailing-newline="yes" -->
+<!-- ws-rebuild:file path="docs/agent-init.md" mode="100644" bytes="9062" git-blob-sha1="45381adf7073442bc133e9dba63b74fe35d7a578" sha256="73cad071c5d918cf700039d9e5858f7cf0be31ae567da6fce6ec14e53cf2f775" trailing-newline="yes" -->
 ````markdown
 # Montar o workspace só com o agente (sem rodar nenhum script)
 
-Use este roteiro quando a máquina não puder rodar nem o `ws.py` (sem Python) nem os
-executáveis de `bin/` (política de segurança). Qualquer agente de código que leia arquivos e
-rode `git` serve: Claude Code, Devin, OpenCode, Codex, Copilot. O resultado tem o mesmo
-formato do que o `ws.py init` gera, então dá para rodar `ws.py refresh` depois, numa máquina
-que tenha o script, e ele continua de onde o agente parou.
+Use este roteiro quando a máquina não tiver Python 3.9+ para rodar o `ws.py`. O Claude Code
+lê os arquivos, roda `git` e escreve o resultado. O resultado tem o mesmo formato do que o
+`ws.py init` gera, então dá para rodar `ws.py refresh` depois, numa máquina que tenha Python, e
+ele continua de onde o agente parou.
 
 ## Como pedir
 
-Abra o agente na pasta do workspace e mande:
+Abra o Claude Code na pasta do workspace e mande:
 
 > Siga `docs/agent-init.md` para montar este workspace com os repositórios: `<lista>`.
+
+Depois, rode `/workspace-init`: ele pula a parte do script e configura as skills do Matt Pocock.
 
 ## Roteiro para o agente
 
@@ -832,10 +640,17 @@ Crie na raiz do workspace (substitua o README do kit se ele começar com `<!-- w
    **Repositórios** (tabela `Alias | Caminho | Papel | Stack | Checks rápidos`), **Relações
    detectadas** e **Detalhes por repositório**; fora do bloco: **Contratos cross-repo**
    (preenchidos de verdade, citando arquivos, com um diagrama ASCII do fluxo), **Regras de
-   ouro**, **Como o trabalho flui** e **Contexto e tokens**.
-3. **`CLAUDE.md`** — só `@AGENTS.md` e notas específicas do Claude Code.
-4. **`GLOSSARY-MAP.md`** — termos de domínio que aparecem em mais de um repo:
-   `Termo | Significa | Fonte canônica | Interface pode dizer | Nunca na interface`.
+   ouro**, **Como o trabalho flui** e **Contexto e tokens**. As seções fixas (do parágrafo de
+   abertura às **Regras de ouro**, **Como o trabalho flui** — o fluxo principal do Matt Pocock — e
+   **Contexto e tokens**) são copiadas **literalmente** do `AGENTS_TEMPLATE` em `ws.py`: leia o
+   arquivo, não precisa rodá-lo.
+3. **`CLAUDE.md`** — copie o `CLAUDE_MD` de `ws.py` (`@AGENTS.md` e notas do Claude Code).
+4. **`GLOSSARY-MAP.md`** — copie o `GLOSSARY_TEMPLATE` de `ws.py` e, entre
+   `<!-- ws:begin contexts -->` e `<!-- ws:end contexts -->`, escreva `## Contexts` com uma linha
+   por repo (`- [<alias>](./contexts/<alias>/GLOSSARY.md): <propósito>`) e `## Relationships`
+   com uma linha por relação (`- **<de> → <para>**: <detalhe>`, com _(inferido — confirme)_
+   quando for o caso). Não crie `contexts/` nem `docs/adr/`: as skills do Matt os criam sob
+   demanda.
 5. **`OPS-QUEUE.md`** — bloco `<!-- ws:begin detected -->…<!-- ws:end detected -->` com `.env` a
    preencher, conflitos de porta, relações inferidas e repos sem `AGENTS.md`; depois
    `## Itens manuais` com o que só um humano decide.
@@ -844,8 +659,6 @@ Crie na raiz do workspace (substitua o README do kit se ele começar com `<!-- w
    `Read(**/*.tfvars)`, `Read(**/*.pem)`, `Read(**/*.key)`, `Edit(**/.env)`, `Edit(**/*.tfvars)`,
    `Bash(git push --force:*)`, `Bash(git push -f:*)`, `Bash(gh pr merge:*)`; `ask`:
    `Bash(terraform apply:*)`, `Bash(terraform destroy:*)`, `Bash(git push:*)`.
-7. **`opencode.jsonc`** (se usar OpenCode) — primeira linha `// ws:managed`, `references`
-   com `path` e `description` de cada repo, `lsp: false` e as mesmas permissões.
 
 ### 5. Sem script para o dia a dia
 
@@ -859,21 +672,23 @@ Crie na raiz do workspace (substitua o README do kit se ele começar com `<!-- w
 ### 6. Relatório final
 
 Liste o que cada repo é, os contratos encontrados e o que não deu para determinar (isso vai
-para o `OPS-QUEUE.md`).
+para o `OPS-QUEUE.md`). Termine pedindo ao usuário para rodar `/workspace-init`, que configura
+as skills do Matt Pocock (o passo 4 dele não depende de Python).
 ````
 <!-- ws-rebuild:end -->
 
 ### `docs/ws-kit.md`
 
-Modo `100644` · 6772 bytes · termina com quebra de linha: sim.
+Modo `100644` · 8140 bytes · termina com quebra de linha: sim.
 
-<!-- ws-rebuild:file path="docs/ws-kit.md" mode="100644" bytes="6772" git-blob-sha1="620c32f278b155245f94339407e06a2ac05007b2" sha256="f36d176ec2a3a358a78fc4a77d33e9d0c69c1f3083f5524f1f909ecbbf20b1d6" trailing-newline="yes" -->
+<!-- ws-rebuild:file path="docs/ws-kit.md" mode="100644" bytes="8140" git-blob-sha1="dd49bda18a30c543fb87b7be984171a3107443f5" sha256="92ea74b631dd972650bcf9b2e30e0ca88bedd38fc60d389acb97581525a480f1" trailing-newline="yes" -->
 ````markdown
 # ws-kit — como o workspace funciona
 
 Um **workspace** é um repositório só de configuração que fica **ao lado** dos repositórios de
-produto e os explica para humanos e agentes (Claude Code, OpenCode, Codex). Ele não contém
-código de produto: só o mapa, as regras e as ferramentas que amarram os repositórios.
+produto e os explica para humanos e para o Claude Code. Ele não contém código de produto: só o
+mapa, as regras e as ferramentas que amarram os repositórios. O trabalho segue o fluxo principal
+das skills do Matt Pocock (plugin `mattpocock-skills`).
 
 ```
 projects/
@@ -906,13 +721,22 @@ Relações **inferidas** aparecem marcadas e vão para o `OPS-QUEUE.md` para voc
 | Arquivo | Conteúdo | Ao rodar `refresh` |
 |---|---|---|
 | `workspace.json` | manifesto: alias, caminho, remoto, branch base, propósito, detecção | `detect` é refeito; `alias`, `purpose`, `path`, `remote`, `base` são seus e ficam |
-| `AGENTS.md` | mapa: tabela de repos, relações, detalhes, contratos, regras de ouro, fluxo | só o bloco entre `<!-- ws:begin repos -->` e `<!-- ws:end repos -->` é reescrito |
-| `CLAUDE.md` | `@AGENTS.md` + notas do Claude Code | criado uma vez |
-| `GLOSSARY-MAP.md` | uma palavra por conceito entre os repos | criado uma vez |
+| `AGENTS.md` | mapa: tabela de repos, relações, detalhes, contratos, regras de ouro, fluxo do Matt, contexto e tokens | só o bloco entre `<!-- ws:begin repos -->` e `<!-- ws:end repos -->` é reescrito |
+| `CLAUDE.md` | `@AGENTS.md` + notas do Claude Code; o `/workspace-init` acrescenta `## Agent skills` | criado uma vez |
+| `GLOSSARY-MAP.md` | índice de contextos no formato das skills do Matt: `## Contexts` (um por repo, apontando para `contexts/<alias>/GLOSSARY.md`) e `## Relationships` (as relações detectadas) | só o bloco `contexts` |
 | `OPS-QUEUE.md` | pendências humanas: `.env` a preencher, conflitos de porta, relações a confirmar | só o bloco `detected` |
 | `README.md` | README do workspace | só o bloco `readme-repos` (o README do kit é substituído no `init`) |
-| `opencode.jsonc` | `references` + permissões (segredos negados, checkouts principais edit-deny) | reescrito enquanto a 1ª linha for `// ws:managed` |
 | `.claude/settings.json` | `additionalDirectories` com os repos + deny de segredos/force-push/merge | mesclado: suas regras ficam |
+
+Criados depois, pelo agente:
+
+| Arquivo | Quem cria |
+|---|---|
+| `docs/agents/issue-tracker.md`, `docs/agents/domain.md`, `docs/agents/triage-labels.md` | `/workspace-init` (configuração das skills do Matt) |
+| `contexts/<alias>/GLOSSARY.md`, `contexts/<alias>/docs/adr/` | `/domain-modeling`, via `/grill-with-docs`, quando o primeiro termo ou decisão de um repo é resolvido |
+| `docs/adr/` | idem, para decisões que cruzam repositórios |
+
+Glossários e ADRs moram **no workspace**, nunca nos repositórios de produto.
 
 ## Comandos
 
@@ -943,37 +767,49 @@ Opções úteis: `--parent <pasta>` (onde ficam/clonam os repos; padrão: pasta-
 ## O papel do agente (`/workspace-init`)
 
 A detecção é determinística: ela sabe *o que* cada repo é, mas não *por que* ele existe nem os
-contratos finos entre eles. O comando `/workspace-init` (Claude Code em `.claude/commands/`,
-OpenCode em `.opencode/command/`) manda o agente ler os repositórios e completar:
+contratos finos entre eles. O comando `/workspace-init` (em `.claude/commands/`) aplica o
+workspace com o agente:
 
 - o **propósito** de cada repo no `workspace.json`;
 - **Contratos cross-repo** no `AGENTS.md` (endpoints, eventos, pacotes, variáveis, segredos, deploy);
-- os termos do **GLOSSARY-MAP.md**;
-- a confirmação das relações inferidas no **OPS-QUEUE.md**.
+- a confirmação das relações inferidas no **OPS-QUEUE.md**;
+- a **configuração das skills do Matt Pocock**, no lugar do `/setup-matt-pocock-skills` (que
+  assume um repositório só): confere o plugin, pergunta o rastreador de issues (por padrão, as
+  issues de cada repositório de produto, com `gh -R <owner/repo>`), grava
+  `docs/agents/issue-tracker.md`, `docs/agents/domain.md` (multi-contexto, `contexts/<alias>/`) e,
+  se a skill `triage` existir, `docs/agents/triage-labels.md`; por fim, a seção `## Agent skills`
+  do `CLAUDE.md`.
 
-Ele nunca edita os repositórios de produto nem os blocos gerados.
+Ele nunca edita os repositórios de produto nem os blocos gerados, e não cria glossários nem ADRs
+antecipadamente.
+
+## O fluxo de trabalho
+
+Depois do `/workspace-init`, o `AGENTS.md` conduz todo trabalho pelo fluxo principal do Matt:
+`/grill-with-docs` → (`/to-spec` → `/to-tickets`, se não couber numa sessão) → `/implement`
+(`ws worktree` → `/tdd` → `ws verify --full` → `/code-review`) → `/pr` → `/retro`. Entradas
+laterais: `/triage`, `/diagnosing-bugs`, `/wayfinder`. O `/ask-matt` é o roteador quando não está
+claro qual skill usar. O `ws` entra onde o Matt não chega: um worktree por repositório e o gate
+de checks antes da revisão.
 
 ## Segurança
 
 - O `.env` real nunca é lido pela detecção — só os nomes das chaves dos arquivos de exemplo.
-- `.claude/settings.json` e `opencode.jsonc` negam leitura de `.env`, `*.tfvars`, `*.pem`,
-  `*.key`, e negam `git push --force` e `gh pr merge`; `terraform apply/destroy` pedem confirmação.
+- `.claude/settings.json` nega leitura de `.env`, `*.tfvars`, `*.pem` e `*.key`, e nega
+  `git push --force` e `gh pr merge`; `terraform apply/destroy` e `git push` pedem confirmação.
 - `.worktrees/` e `evidence/` são ignorados pelo git.
 
 ## Requisitos
 
-Só **git**. Os wrappers escolhem o melhor jeito de rodar:
+O kit é autocontido: só texto, nada pré-compilado e nada a baixar depois do `git clone`.
 
-1. `ws.cmd` (Windows) / `./ws` (Linux, macOS, Git Bash) usam Python 3.9+ se existir;
-2. senão, o executável de `bin/` da plataforma — `ws.exe`, `ws-linux-x64`, `ws-macos-arm64` —
-   que embute o Python (PyInstaller) e não precisa de instalação nem de rede;
-3. se a máquina não puder rodar nem isso, o agente segue [`agent-init.md`](agent-init.md) e
-   gera os mesmos arquivos à mão.
+1. **git**, sempre.
+2. **Python 3.9+** para o `ws.py` (só biblioteca padrão): `ws.cmd` (Windows) e `./ws` (Linux,
+   macOS, Git Bash) o encontram (`py -3`, `python3` ou `python`).
+3. Sem Python, o agente segue [`agent-init.md`](agent-init.md) e gera os mesmos arquivos à mão.
+4. Claude Code com o plugin `mattpocock-skills`, para o fluxo de trabalho.
 
-Os executáveis são reconstruídos pelo workflow `build-binaries` sempre que o `ws.py` muda em
-`main`, testados (`--version` + um `init` de verdade) e commitados em `bin/` com
-`SHA256SUMS`. Para conferir no Windows: `certutil -hashfile bin\ws.exe SHA256`.
-O executável trata a pasta acima de `bin/` como o workspace (ou `WS_ROOT`, se definido).
+`WS_ROOT` faz um `ws.py` copiado para outro lugar agir sobre a pasta indicada.
 ````
 <!-- ws-rebuild:end -->
 
@@ -993,9 +829,9 @@ org/meuproduto-infra
 
 ### `tests/test_ws.py`
 
-Modo `100644` · 10128 bytes · termina com quebra de linha: sim.
+Modo `100644` · 14680 bytes · termina com quebra de linha: sim.
 
-<!-- ws-rebuild:file path="tests/test_ws.py" mode="100644" bytes="10128" git-blob-sha1="6750ab63bbe4e6abf1b76613a84c68c1d8b1b49e" sha256="3790eda395c2dce26eb0595842fe178fb90298e695acd2cfb6020244455444c1" trailing-newline="yes" -->
+<!-- ws-rebuild:file path="tests/test_ws.py" mode="100644" bytes="14680" git-blob-sha1="f7f474a799cdb35b2e46dee6264c5d1decd0ce1d" sha256="1632f924dc2ec62576b361f75519d1a24654d914b96b9676c9282aafa13dff46" trailing-newline="yes" -->
 ````python
 """End-to-end tests for ws.py using synthetic repositories (stdlib unittest only).
 
@@ -1140,8 +976,9 @@ class WorkspaceTest(unittest.TestCase):
 
     def test_generated_files(self):
         for f in ("AGENTS.md", "CLAUDE.md", "GLOSSARY-MAP.md", "OPS-QUEUE.md", "README.md",
-                  "opencode.jsonc", ".claude/settings.json"):
+                  ".claude/settings.json"):
             self.assertTrue((self.ws / f).exists(), f)
+        self.assertFalse((self.ws / "opencode.jsonc").exists(), "Claude Code only: no OpenCode config")
         settings = json.loads((self.ws / ".claude/settings.json").read_text(encoding="utf-8"))
         self.assertIn("../shop-api", settings["permissions"]["additionalDirectories"])
         self.assertIn("Read(**/.env)", settings["permissions"]["deny"])
@@ -1164,6 +1001,63 @@ class WorkspaceTest(unittest.TestCase):
         self.assertIn("Loja online (propósito manual)", text)
         self.assertEqual(text.count("<!-- ws:begin repos -->"), 1)
 
+    def generated_text(self):
+        return {f: (self.ws / f).read_text(encoding="utf-8")
+                for f in ("AGENTS.md", "CLAUDE.md", "GLOSSARY-MAP.md", "OPS-QUEUE.md", "README.md")}
+
+    def test_no_other_agents_mentioned(self):
+        for name, text in self.generated_text().items():
+            for other in ("OpenCode", "opencode", "Codex"):
+                self.assertNotIn(other, text, f"{name} mentions {other}")
+            self.assertNotIn("bin/", text, f"{name} still points at prebuilt binaries")
+
+    def test_glossary_map_is_a_matt_context_index(self):
+        text = (self.ws / "GLOSSARY-MAP.md").read_text(encoding="utf-8")
+        self.assertIn("<!-- ws:begin contexts -->", text)
+        self.assertIn("## Contexts", text)
+        self.assertIn("- [shop-api](./contexts/shop-api/GLOSSARY.md):", text)
+        self.assertIn("## Relationships", text)
+        self.assertIn("- **shop-web → shop-contracts**:", text)
+        self.assertNotIn("| Termo |", text)  # the old term table conflicts with /domain-modeling
+        # Glossaries and ADRs are created lazily by /domain-modeling, never up front.
+        self.assertFalse((self.ws / "contexts").exists())
+        self.assertFalse((self.ws / "docs" / "adr").exists())
+
+    def test_agents_md_follows_matt_main_flow(self):
+        agents = (self.ws / "AGENTS.md").read_text(encoding="utf-8")
+        flow = agents[agents.index("## Como o trabalho flui"):]
+        # The main-flow steps are bold, in the order the work travels.
+        order = ["**`/grill-with-docs`**", "**`/to-spec`**", "**`/to-tickets`**", "**`/implement`**",
+                 "**`ws worktree", "**`/tdd`**", "**`ws verify", "**`/code-review`**", "**`/pr`**", "**`/retro`**"]
+        positions = [flow.find(s) for s in order]
+        self.assertNotIn(-1, positions, dict(zip(order, positions)))
+        self.assertEqual(positions, sorted(positions), dict(zip(order, positions)))
+        for s in ("/ask-matt", "/triage", "/diagnosing-bugs", "/wayfinder", "contexts/<alias>/", "docs/adr/"):
+            self.assertIn(s, agents)
+        self.assertIn("/workspace-init", (self.ws / "CLAUDE.md").read_text(encoding="utf-8"))
+
+    def test_refresh_keeps_manual_text_in_glossary_map(self):
+        gm = self.ws / "GLOSSARY-MAP.md"
+        gm.write_text(gm.read_text(encoding="utf-8") + "\nNota manual do time.\n", encoding="utf-8")
+        res = sh(sys.executable, "ws.py", "refresh", cwd=self.ws)
+        self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+        text = gm.read_text(encoding="utf-8")
+        self.assertIn("Nota manual do time.", text)
+        self.assertEqual(text.count("<!-- ws:begin contexts -->"), 1)
+
+    def test_refresh_leaves_glossary_map_without_block_alone(self):
+        gm = self.ws / "GLOSSARY-MAP.md"
+        original = gm.read_text(encoding="utf-8")
+        old = "# GLOSSARY-MAP — uma palavra por conceito\n\n| Termo | Significa |\n|---|---|\n| pedido | compra |\n"
+        gm.write_text(old, encoding="utf-8")
+        try:
+            res = sh(sys.executable, "ws.py", "refresh", cwd=self.ws)
+            self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+            self.assertEqual(gm.read_text(encoding="utf-8"), old)
+            self.assertIn("GLOSSARY-MAP.md", res.stdout + res.stderr)
+        finally:
+            gm.write_text(original, encoding="utf-8")
+
     def test_status_and_worktree(self):
         res = sh(sys.executable, "ws.py", "status", "--no-fetch", cwd=self.ws)
         self.assertIn("STATUS_", res.stdout)
@@ -1172,8 +1066,28 @@ class WorkspaceTest(unittest.TestCase):
         self.assertTrue((self.ws / ".worktrees" / "shop-contracts" / "x" / "package.json").exists())
 
 
+class KitContractTest(unittest.TestCase):
+    """The kit is Claude Code only and self-contained: git + Python stdlib, nothing prebuilt."""
+
+    def test_no_prebuilt_binaries_or_other_agents(self):
+        self.assertFalse((KIT / "bin").exists())
+        self.assertFalse((KIT / ".opencode").exists())
+        self.assertFalse((KIT / ".github" / "workflows" / "build-binaries.yml").exists())
+        for wrapper in ("ws", "ws.cmd"):
+            text = (KIT / wrapper).read_text(encoding="utf-8")
+            self.assertNotIn("bin", text.replace("/usr/bin/env", ""), wrapper)
+            self.assertIn("docs/agent-init.md".replace("/", "\\" if wrapper == "ws.cmd" else "/"), text)
+
+    def test_workspace_init_sets_up_matt_skills(self):
+        text = (KIT / ".claude" / "commands" / "workspace-init.md").read_text(encoding="utf-8")
+        for s in ("mattpocock-skills@claude-plugins-official", "docs/agents/issue-tracker.md",
+                  "docs/agents/domain.md", "docs/agents/triage-labels.md", "## Agent skills",
+                  "contexts/<alias>/", "/grill-with-docs", "/ask-matt"):
+            self.assertIn(s, text)
+
+
 class RootOverrideTest(unittest.TestCase):
-    """WS_ROOT lets the standalone binary (or a copied ws.py) act on another workspace folder."""
+    """WS_ROOT lets a copied ws.py act on another workspace folder."""
 
     def test_ws_root_env(self):
         tmp = Path(tempfile.mkdtemp(prefix="ws-root-"))
@@ -1200,31 +1114,499 @@ if __name__ == "__main__":
 ````
 <!-- ws-rebuild:end -->
 
+### `tools/gen_rebuild_md.py`
+
+Modo `100644` · 18038 bytes · termina com quebra de linha: sim.
+
+<!-- ws-rebuild:file path="tools/gen_rebuild_md.py" mode="100644" bytes="18038" git-blob-sha1="819cbf59e94a326be10d34762afb9850b48370ae" sha256="29ecfef36a2df76b9c914d4dae22fa8e537fbf8f6206611c9aab05d4255bbf94" trailing-newline="yes" -->
+````python
+#!/usr/bin/env python3
+"""Gera docs/REBUILD.md a partir do commit HEAD: um unico arquivo que reconstroi o kit byte a byte.
+
+Uso (na raiz do kit, depois de commitar):  python tools/gen_rebuild_md.py [saida.md]
+
+Cada arquivo versionado (menos o proprio docs/REBUILD.md) entra literalmente, com tamanho,
+SHA-256 e SHA-1 de blob git; o tree esperado e calculado sem o proprio documento. A ferramenta
+tools/rebuild_ws.py vai embutida no fim. So biblioteca padrao.
+"""
+import hashlib
+import os
+import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+KIT = Path(__file__).resolve().parents[1]
+SELF = "docs/REBUILD.md"   # este documento, versionado no proprio repositorio
+OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else KIT / SELF
+TOOL = KIT / "tools" / "rebuild_ws.py"
+SLUG = "rodolfolubeck/generic-workspace"
+
+
+def git(*a, env=None) -> bytes:
+    return subprocess.run(["git", "-C", str(KIT), *a], capture_output=True, check=True, env=env).stdout
+
+
+dirty = [ln for ln in git("status", "--porcelain").decode().splitlines() if not ln.endswith(SELF)]
+if dirty:
+    sys.exit("gen_rebuild_md: commit first; uncommitted changes:\n" + "\n".join(dirty))
+HEAD = git("rev-parse", "HEAD").decode().strip()
+SHORT = HEAD[:7]
+with tempfile.TemporaryDirectory() as tmp:
+    env = dict(os.environ, GIT_INDEX_FILE=str(Path(tmp) / "index"))
+    git("read-tree", "HEAD", env=env)
+    git("rm", "--cached", "-q", "--ignore-unmatch", SELF, env=env)
+    TREE = git("write-tree", env=env).decode().strip()
+
+entries = []
+for rec in git("ls-tree", "-r", "-l", "-z", "HEAD").split(b"\0"):
+    if not rec:
+        continue
+    meta, path = rec.split(b"\t", 1)
+    mode, _typ, sha, size = meta.decode().split()
+    path = path.decode()
+    if path == SELF:
+        continue
+    data = git("cat-file", "blob", sha)
+    assert len(data) == int(size) and hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest() == sha, path
+    text = data.decode("utf-8")  # o kit e so texto: um arquivo nao-UTF-8 aborta aqui
+    assert "\r" not in text and not text.startswith("﻿"), f"{path}: CR ou BOM no blob"
+    entries.append(dict(path=path, mode=mode, sha=sha, size=int(size), text=text,
+                        sha256=hashlib.sha256(data).hexdigest()))
+
+total = len(entries)
+dirs = sorted({str(Path(e["path"]).parent).replace("\\", "/") for e in entries} - {"."})
+by_path = {e["path"]: e for e in entries}
+version = re.search(r'^VERSION = "([^"]+)"', by_path["ws.py"]["text"], re.M).group(1)
+tests = re.findall(r"^    def (test_\w+)", by_path["tests/test_ws.py"]["text"], re.M)
+execs = [e["path"] for e in entries if e["mode"] == "100755"]
+
+
+def fence_for(text: str) -> str:
+    runs = [len(m) for m in re.findall(r"`+", text)] or [0]
+    return "`" * max(4, max(runs) + 1)
+
+
+LANG = {".py": "python", ".md": "markdown", ".yml": "yaml", ".cmd": "bat", ".txt": "text"}
+
+
+def lang(p: str) -> str:
+    return "sh" if p == "ws" else LANG.get(Path(p).suffix, "text")
+
+
+def tree_view() -> str:
+    lines, seen = ["generic-workspace/"], set()
+    for p in sorted(e["path"] for e in entries):
+        parts = p.split("/")
+        for d in range(1, len(parts)):
+            key = "/".join(parts[:d])
+            if key not in seen:
+                seen.add(key)
+                lines.append("    " * d + parts[d - 1] + "/")
+        lines.append("    " * len(parts) + parts[-1])
+    return "\n".join(lines)
+
+
+out = []
+w = out.append
+
+w(f"""# REBUILD — generic-workspace (reconstrução exata, byte a byte)
+
+> Documento autossuficiente para **outro agente** reconstruir o repositório
+> `{SLUG}` exatamente como está no GitHub no commit
+> `{HEAD}` (`{SHORT}`), sem nenhuma diferença.
+> Gerado por `tools/gen_rebuild_md.py` a partir do próprio repositório: todo conteúdo abaixo é a
+> cópia literal dos arquivos versionados, com hashes para prova.
+
+## 0. Contrato (inegociável)
+
+1. O resultado é **idêntico ao repositório publicado**: os mesmos {total} arquivos + este documento,
+   mesmos caminhos, mesmos bytes, mesmos modos (`100644`/`100755`), nada a mais, nada a menos.
+2. A prova de identidade é o **tree git**: com os {total} arquivos, `git write-tree` tem de dar
+   **`{TREE}`**. Esse hash é calculado sobre caminhos + modos + conteúdo de todos os arquivos; se
+   ele bate, não existe diferença possível. Se não bate, a reconstrução **falhou** — não entregue,
+   ache o arquivo divergente pela tabela da seção 3.
+3. **Proibido** interpretar, resumir, traduzir, "melhorar", reformatar, reindentar, trocar aspas,
+   corrigir "erros", reordenar, completar ou remover qualquer coisa dos arquivos. Cada arquivo é
+   copiado **caractere por caractere** do seu bloco na seção 5, incluindo acentos (ou a falta
+   deles), comentários, linhas em branco, espaços e a presença ou ausência de quebra de linha final.
+4. Codificação: **UTF-8 sem BOM**. Quebra de linha: **LF (`\\n`) em todos os arquivos**, inclusive
+   `ws.cmd` (no repositório ele é guardado com LF; o `.gitattributes` só o converte para CRLF ao
+   fazer checkout no Windows — o blob continua LF). Nenhum `\\r` em lugar nenhum.
+5. O kit é **autocontido**: só texto, nada pré-compilado, nada a baixar. Não crie binários, não
+   adicione dependências.
+6. Os marcadores `<!-- ws:begin ... -->` / `<!-- ws:end ... -->` e `<!-- ws:kit-readme -->` citados
+   no código fazem parte do comportamento — copie como estão.
+7. O histórico de commits **não** faz parte do contrato (hashes de commit dependem de autor e data
+   e não podem ser reproduzidos honestamente). O que é idêntico é o conteúdo (tree).
+8. **Este próprio documento** também é versionado, em `{SELF}`. Ele não pode conter o próprio hash,
+   então a verificação é em duas etapas: (a) os {total} arquivos do kit dão exatamente o tree
+   `{TREE}`; (b) depois, este arquivo é copiado **byte a byte** (o mesmo arquivo que você está
+   lendo, sem nenhuma alteração) para `{SELF}`, e o tree final tem de ser igual ao de `main` no
+   GitHub do commit que publicou este documento
+   (`git ls-remote https://github.com/{SLUG}.git main` → `git rev-parse <commit>^{{tree}}`).
+
+## 1. Como reconstruir
+
+### Caminho A — automático (recomendado; exige Python 3.9+ e `git`, nada a baixar)
+
+1. Salve este arquivo como `REBUILD.md` **fora** da pasta alvo.
+2. Extraia a ferramenta embutida (seção 7) para `rebuild_ws.py`, também fora da pasta alvo
+   (o mesmo comando funciona em sh/bash e no PowerShell):
+
+   ```sh
+   python -c "import re,sys;t=open(sys.argv[1],encoding='utf-8').read();m=re.search(r'<!-- ws-rebuild-tool -->\\n(\\x60{{4,}})python\\n(.*?)\\n\\1\\n',t,re.S);open('rebuild_ws.py','w',encoding='utf-8',newline='\\n').write(m.group(2)+'\\n')" REBUILD.md
+   ```
+
+3. Rode, apontando para uma pasta **vazia** (ela vira o repositório):
+
+   ```sh
+   python rebuild_ws.py REBUILD.md ../generic-workspace
+   ```
+
+   A ferramenta escreve cada arquivo, confere tamanho + SHA-256 + SHA-1 de blob de cada um, faz
+   `git init -b main`, `git add -A`, aplica `--chmod=+x` nos arquivos `100755` e compara
+   `git write-tree` com `{TREE}`. Ela imprime `IDENTICO: tree ...` ou aborta mostrando o primeiro
+   arquivo divergente. Por fim copia este documento para `{SELF}` e imprime o tree final
+   (seção 0, item 8). Opções: `--no-git`, `--no-self`.
+
+### Caminho B — manual (sem Python; só `git`)
+
+1. Crie a pasta alvo e rode `git init -b main` e `git config core.autocrlf false` nela.
+2. Crie as pastas: {", ".join(f"`{d}/`" for d in dirs)}.
+3. Para **cada** marcador `ws-rebuild:file` da seção 5, crie o arquivo em `path` com o conteúdo
+   **exato** entre a linha de abertura do bloco (a linha de crases logo após o marcador, que tem um
+   rótulo de linguagem) e a linha de fechamento (a mesma quantidade de crases, sozinha na linha).
+   As linhas de crases **não** fazem parte do arquivo. Se `trailing-newline="yes"`, o arquivo
+   termina com exatamente um `\\n` depois da última linha do bloco; se `"no"`, termina sem ele.
+   Use uma ferramenta de escrita que grave UTF-8 sem BOM e LF.
+4. `git add -A`; para cada arquivo de modo `100755` ({", ".join(f"`{p}`" for p in execs)}):
+   `git update-index --chmod=+x <path>`.
+5. Confira cada arquivo: `git hash-object <path>` tem de ser igual à coluna `git blob SHA-1`.
+6. Confira o todo: `git write-tree` tem de imprimir `{TREE}`.
+7. Copie este documento, sem alterar nenhum byte, para `{SELF}` e rode `git add -A` (seção 0, item 8).
+8. Opcional: `git commit` (seção 6) e `git remote add origin ...`.
+
+### Verificação de comportamento (depois que o tree bate)
+
+- `python -m unittest discover -s tests -v` → os {len(tests)} testes passam.
+- `python ws.py --version` → imprime `{version}`.
+- `./ws --version` (Linux/macOS/Git Bash) e `ws.cmd --version` (Windows) → a mesma versão.
+
+## 2. Estrutura final (exatamente estes {total} arquivos + `{SELF}`, e nenhum outro)
+
+Não crie `__pycache__`, `.worktrees/`, `evidence/`, `workspace.json`, `AGENTS.md`, `CLAUDE.md`,
+`GLOSSARY-MAP.md`, `OPS-QUEUE.md`, `contexts/`, `docs/agents/`, `docs/adr/` nem nenhum outro
+arquivo: eles **não** estão no kit — só aparecem quando o usuário roda `ws init` e
+`/workspace-init` num projeto real.
+
+```text
+{tree_view()}
+```
+
+Modos: {", ".join(f"`{p}`" for p in execs)} são `100755` (executáveis); todos os outros são `100644`.
+
+## 3. Manifesto de verificação
+
+Tree esperado (sem `{SELF}`): `{TREE}` · Commit de referência: `{HEAD}`
+
+| # | Caminho | Modo | Bytes | git blob SHA-1 | SHA-256 |
+|---|---|---|---|---|---|
+""")
+for i, e in enumerate(entries, 1):
+    w(f"| {i} | `{e['path']}` | `{e['mode']}` | {e['size']} | `{e['sha']}` | `{e['sha256']}` |\n")
+w(f"| {total + 1} | `{SELF}` | `100644` | — | — | — (este documento, seção 0, item 8) |\n")
+w(f"\n{'<!-- '}ws-rebuild:tree sha1=\"{TREE}\" commit=\"{HEAD}\" files=\"{total}\" self=\"{SELF}\" -->\n\n")
+
+w(f"""## 4. DNA do workspace (o que cada peça faz e por que existe)
+
+Esta seção explica o comportamento para que o agente entenda o que está reconstruindo. Ela **não
+substitui** os arquivos: em qualquer dúvida, o conteúdo literal da seção 5 vence.
+
+### 4.1 O que é
+
+Um kit **genérico de workspace multi-repositório** para humanos e o **Claude Code**. O workspace é
+um repositório **só de configuração** que fica **ao lado** dos repositórios de produto
+(`projects/meuproduto-workspace/`, `projects/meuproduto-api/`, ...) e os explica: mapa, regras,
+relações, checks, portas, permissões e scripts de sessão. Ele nunca contém código de produto e
+nunca edita os repositórios de produto. Todo o trabalho segue o **fluxo principal das skills do
+Matt Pocock** (plugin `mattpocock-skills@claude-plugins-official`). Não há suporte a OpenCode nem
+Codex.
+
+### 4.2 Núcleo: `ws.py` (versão `{version}`, só biblioteca padrão, Python 3.9+)
+
+- **Raiz do workspace**: a pasta do `ws.py`, ou `WS_ROOT` se definido. Manifesto: `workspace.json`.
+- **Subcomandos**: `init` (clona o que faltar, detecta, gera), `add`, `remove` (tira do manifesto,
+  não apaga checkout), `refresh` (re-detecta e regenera só os blocos gerados), `clone` (máquina
+  nova, a partir do `workspace.json`), `status [--no-fetch]` (fetch + branch/dirty), `verify
+  <alias|pasta> [--full]` (roda checks; logs em `evidence/`), `worktree <alias> <branch> [--base
+  main]` (cria em `.worktrees/<alias>/<slug>`), `doctor`, `show [alias]`, `--version`.
+- **Formas de apontar um repo**: caminho local, URL git de qualquer host, `owner/repo` (GitHub),
+  nome solto ao lado do workspace ou com `--owner`. Opções: `--parent`, `--depth`, `--no-clone`,
+  `--dry-run`, `--project`, `--file repos.txt`.
+- **Detecção determinística por repo**: stack/ferramenta (npm/pnpm/yarn/bun, Maven/Gradle com
+  wrappers, Go, pip/uv/poetry/pipenv, Cargo, .NET, Flutter, Terraform), frameworks, monorepos como
+  membros, papel (frontend/backend/fullstack/infra/library/docs/assets), checks rápidos e
+  completos, portas, **só os nomes** das variáveis dos `.env.example` (o `.env` real nunca é lido),
+  Docker/CI/deploy, contratos (OpenAPI/AsyncAPI/proto), docs de agente do próprio repo.
+- **Relações entre repos**: pacote usado por outro, `build: ../outro` no compose, nome citado em
+  README/CI/Terraform/compose, frontend com `*_API_URL` e um único backend (inferida), infra única +
+  repos com Dockerfile (inferida). Inferidas vão marcadas e caem no `OPS-QUEUE.md`.
+- **Arquivos gerados num workspace real** (não versionados neste kit): `workspace.json`, `AGENTS.md`
+  (mapa + regras de ouro + **Como o trabalho flui** com o fluxo do Matt + **Contexto e tokens**),
+  `CLAUDE.md` (`@AGENTS.md` + aponta o `/workspace-init`), `GLOSSARY-MAP.md` (índice de contextos no
+  formato das skills do Matt: `## Contexts` com um contexto por repo apontando para
+  `contexts/<alias>/GLOSSARY.md`, e `## Relationships` com as relações detectadas), `OPS-QUEUE.md`,
+  `README.md` (substitui o do kit, que começa com `<!-- ws:kit-readme -->`), `.claude/settings.json`
+  (mesclado, preserva regras do usuário).
+- **Regra de ouro do `refresh`**: só reescreve o texto entre `<!-- ws:begin NOME -->` e
+  `<!-- ws:end NOME -->` (`repos`, `contexts`, `detected`, `readme-repos`); o resto é preservado.
+  No manifesto, `detect` é refeito; `alias`, `purpose`, `path`, `remote`, `base` são do usuário.
+- **Segurança embutida**: o settings nega leitura de `.env`, `*.tfvars`, `*.pem`, `*.key`, nega
+  `git push --force`/`-f` e `gh pr merge`; `terraform apply/destroy` e `git push` pedem
+  confirmação. `.worktrees/` e `evidence/` são ignorados pelo git.
+
+### 4.3 Wrappers: autocontido, sem nada a baixar
+
+- `ws` (sh, `100755`): tenta `python3` e depois `python` com versão ≥ 3.9 → `exec` no `ws.py`;
+  senão erro apontando para `docs/agent-init.md`, saída 1.
+- `ws.cmd` (Windows): tenta `py -3`, depois `python` (≥ 3.9); senão erro e `exit /b 1`.
+- Sem Python: `docs/agent-init.md`, roteiro para o Claude Code gerar os mesmos arquivos à mão,
+  copiando os templates literais do `ws.py`.
+
+### 4.4 Claude Code e as skills do Matt Pocock
+
+- `/bootstrap`: roda `ws status`, reporta literalmente e para.
+- `/workspace-init` (a aplicação com o agente): roda `ws refresh`/`init` e `show`, lê os repos de
+  forma limitada, completa `purpose`, **Contratos cross-repo** com diagrama ASCII e o
+  `OPS-QUEUE.md`; depois **configura as skills do Matt** no lugar do `/setup-matt-pocock-skills`:
+  confere o plugin, pergunta o rastreador de issues (padrão: as issues de cada repositório de
+  produto, com `gh -R <owner/repo>`), escreve `docs/agents/issue-tracker.md`,
+  `docs/agents/domain.md` (multi-contexto: `contexts/<alias>/` no workspace, decisões entre repos
+  em `docs/adr/`), `docs/agents/triage-labels.md` se a skill `triage` existir, e a seção
+  `## Agent skills` do `CLAUDE.md`. Nunca cria glossário nem ADR antecipadamente (são criados sob
+  demanda por `/domain-modeling`).
+- **Fluxo principal** gravado no `AGENTS.md`: `/grill-with-docs` → (`/to-spec` → `/to-tickets` se
+  não couber numa sessão) → `/implement` (`ws worktree` → `/tdd` → `ws verify --full` →
+  `/code-review`) → `/pr` (um PR por repositório) → `/retro`. Entradas laterais: `/triage`,
+  `/diagnosing-bugs`, `/wayfinder`; `/wizard` para passos humanos; `/ask-matt` como roteador.
+
+### 4.5 CI
+
+`ci.yml`: `python -m unittest discover -s tests -v` em ubuntu/windows/macos com Python 3.13, mais
+ubuntu-22.04 com 3.9 e windows com 3.10; macOS não bloqueia (`continue-on-error`).
+
+### 4.6 Testes
+
+`tests/test_ws.py` (unittest, sem dependências), {len(tests)} testes: {", ".join(f"`{t}`" for t in tests)}.
+
+### 4.7 Ferramentas do próprio kit
+
+`tools/gen_rebuild_md.py` gera este documento a partir do commit atual; `tools/rebuild_ws.py` é a
+ferramenta de reconstrução embutida na seção 7.
+
+### 4.8 Convenções do repositório
+
+`.gitattributes`: tudo `text=auto eol=lf`, `*.cmd` com CRLF no checkout. `.gitignore`: worktrees,
+evidence, `.env*` (exceto `.env.example`), `*.tfvars` (exceto `.example`), caches Python, arquivos
+de SO/editor e `.claude/settings.local.json`. Licença MIT. README, docs e templates gerados em
+português (pt-BR); comandos de agente, workflows e ajuda do CLI em inglês — mantenha cada idioma
+onde está.
+
+## 5. Conteúdo literal de cada arquivo
+
+Formato de cada entrada: um marcador HTML `ws-rebuild:file` com os metadados, a linha de abertura
+(4+ crases + linguagem), o conteúdo exato, a linha de fechamento (mesmas crases) e o marcador
+`ws-rebuild:end`. O número de crases de cada bloco é maior que qualquer sequência de crases dentro
+do arquivo, então nada dentro do conteúdo fecha o bloco.
+
+""")
+for e in entries:
+    text = e["text"]
+    trailing = text.endswith("\n")
+    body = text[:-1] if trailing else text
+    f = fence_for(text)
+    w(f"### `{e['path']}`\n\nModo `{e['mode']}` · {e['size']} bytes · termina com quebra de linha: "
+      f"{'sim' if trailing else 'não'}.\n\n")
+    w(f"{'<!-- '}ws-rebuild:file path=\"{e['path']}\" mode=\"{e['mode']}\" bytes=\"{e['size']}\" "
+      f"git-blob-sha1=\"{e['sha']}\" sha256=\"{e['sha256']}\" trailing-newline=\"{'yes' if trailing else 'no'}\" -->\n")
+    w(f"{f}{lang(e['path'])}\n{body}\n{f}\n{'<!-- '}ws-rebuild:end -->\n\n")
+
+w(f"""## 6. Commit sugerido (opcional)
+
+O histórico original não é reproduzível (seção 0, item 7). Para um commit único com o mesmo
+conteúdo:
+
+```sh
+git add -A
+git commit -m "feat: generic multi-repo workspace kit (rebuilt from REBUILD.md, tree {TREE[:12]})"
+```
+
+""")
+
+tool = TOOL.read_text(encoding="utf-8")
+tf = fence_for(tool)
+w(f"""## 7. Ferramenta de reconstrução (`rebuild_ws.py`)
+
+Extraia com o comando da seção 1 (ou copie o bloco literalmente). Só biblioteca padrão.
+
+<!-- ws-rebuild-tool -->
+{tf}python
+{tool.rstrip(chr(10))}
+{tf}
+""")
+
+data = "".join(out).encode("utf-8")
+assert b"\r" not in data
+OUT.parent.mkdir(parents=True, exist_ok=True)
+OUT.write_bytes(data)
+print(f"{OUT}: {len(data)} bytes, {total} arquivos, tree {TREE}")
+````
+<!-- ws-rebuild:end -->
+
+### `tools/rebuild_ws.py`
+
+Modo `100644` · 4445 bytes · termina com quebra de linha: sim.
+
+<!-- ws-rebuild:file path="tools/rebuild_ws.py" mode="100644" bytes="4445" git-blob-sha1="c01e4849184fb467192226676afb56f6be9a53fc" sha256="e24529d8aa18edb77e3e5e86959efb00301508e160d1834ca22a911fadeee09e" trailing-newline="yes" -->
+````python
+#!/usr/bin/env python3
+"""Reconstroi o generic-workspace a partir do REBUILD.md, byte a byte, e prova a igualdade.
+
+Uso:  python rebuild_ws.py <REBUILD.md> <pasta-alvo-vazia> [--no-git] [--no-self]
+
+- Escreve cada arquivo embutido exatamente como esta no bloco (UTF-8, LF, sem BOM).
+- Confere tamanho, SHA-256 e SHA-1 de blob git de cada arquivo; aborta na primeira diferenca.
+- Com git disponivel: git init -b main, git add, aplica os modos 100755 e compara o
+  git write-tree com o tree esperado. Igual = nenhuma diferenca com o GitHub.
+- Por fim copia o proprio REBUILD.md para o caminho em que ele e versionado (docs/REBUILD.md),
+  completando o repositorio publicado (--no-self para nao copiar).
+So biblioteca padrao, nada a baixar. Python 3.9+.
+"""
+import hashlib
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+MARK = "<!-- " + "ws-rebuild:"          # montado em partes para este arquivo nao casar consigo mesmo
+LINE = re.compile("^" + re.escape(MARK) + r"(file|tree) (.*) -->$")
+ATTR = re.compile(r'([a-z0-9-]+)="([^"]*)"')
+
+
+def blob_sha1(data: bytes) -> str:
+    return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
+
+
+def check(path: str, data: bytes, a: dict) -> None:
+    got = (len(data), hashlib.sha256(data).hexdigest(), blob_sha1(data))
+    want = (int(a["bytes"]), a["sha256"], a["git-blob-sha1"])
+    if got != want:
+        sys.exit(f"DIFERENCA em {path}: obtido {got}, esperado {want}")
+
+
+def parse(md_text: str):
+    lines = md_text.split("\n")
+    i, files, tree = 0, [], None
+    while i < len(lines):
+        m = LINE.match(lines[i])
+        if not m:
+            i += 1
+            continue
+        kind, a = m.group(1), dict(ATTR.findall(m.group(2)))
+        if kind == "tree":
+            tree = a
+        else:
+            opening = lines[i + 1]
+            fence = opening[: len(opening) - len(opening.lstrip("`"))]
+            if len(fence) < 4:
+                sys.exit(f"bloco mal formado para {a['path']}")
+            j = i + 2
+            while lines[j] != fence:
+                j += 1
+            body = "\n".join(lines[i + 2 : j])
+            if a["trailing-newline"] == "yes":
+                body += "\n"
+            files.append((a, body.encode("utf-8")))
+            i = j
+        i += 1
+    return files, tree
+
+
+def main() -> None:
+    args = [x for x in sys.argv[1:] if not x.startswith("--")]
+    flags = {x for x in sys.argv[1:] if x.startswith("--")}
+    if len(args) != 2:
+        sys.exit(__doc__)
+    md, dest = Path(args[0]), Path(args[1]).resolve()
+    if dest.exists() and any(p.name != ".git" for p in dest.iterdir()):
+        sys.exit(f"{dest} precisa estar vazia")
+    raw = md.read_bytes()
+    if b"\r" in raw:
+        sys.exit(f"{md} tem CR (CRLF): salve-o de novo com LF, sem alterar nenhum outro byte")
+    files, tree = parse(raw.decode("utf-8"))
+    if tree is None or int(tree["files"]) != len(files):
+        sys.exit("contagem de arquivos nao confere com o tree esperado")
+
+    for a, data in files:
+        check(a["path"], data, a)
+        out = dest / a["path"]
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_bytes(data)
+        if a["mode"] == "100755":
+            out.chmod(0o755)
+        print(f"ok   {a['mode']}  {a['path']}")
+
+    if "--no-git" in flags:
+        print("arquivos conferidos; comparacao de tree nao executada")
+        return
+
+    def g(*c):
+        return subprocess.run(["git", "-C", str(dest), *c], check=True, capture_output=True, text=True).stdout.strip()
+
+    if not (dest / ".git").exists():
+        g("init", "-q", "-b", "main")
+    g("config", "core.autocrlf", "false")
+    g("add", "-A")
+    for a, _ in files:
+        if a["mode"] == "100755":
+            g("update-index", "--chmod=+x", a["path"])
+    got = g("write-tree")
+    if got != tree["sha1"]:
+        sys.exit(f"TREE DIFERENTE: obtido {got}, esperado {tree['sha1']}")
+    print(f"IDENTICO: tree {got} == {tree['sha1']} (conteudo do commit {tree['commit']}, sem {tree['self']})")
+    if "--no-self" in flags:
+        return
+    selfp = dest / tree["self"]
+    selfp.parent.mkdir(parents=True, exist_ok=True)
+    selfp.write_bytes(md.read_bytes())
+    g("add", "-A")
+    final = g("write-tree")
+    print(f"+ {tree['self']} (este documento, copiado byte a byte)")
+    print(f"tree final {final}: tem de ser igual a `git rev-parse origin/main^{{tree}}` do commit que publicou este documento")
+
+
+if __name__ == "__main__":
+    main()
+````
+<!-- ws-rebuild:end -->
+
 ### `ws`
 
-Modo `100755` · 932 bytes · termina com quebra de linha: sim.
+Modo `100755` · 496 bytes · termina com quebra de linha: sim.
 
-<!-- ws-rebuild:file path="ws" mode="100755" bytes="932" git-blob-sha1="a0c58027664e44643f323f2e78de7962a7fdd274" sha256="f9a3aa2bac36c7d88adbb18f3af9c6e3a94c9752e57922c0da0d60e094456003" trailing-newline="yes" -->
+<!-- ws-rebuild:file path="ws" mode="100755" bytes="496" git-blob-sha1="24d5d8f302fa9e2dbe0765cf2dbd9efeb3ce3e44" sha256="21796c9062e79ed3a6455eaaa2b8a7b5096dfc8d2143af4edb88729b91d095da" trailing-newline="yes" -->
 ````sh
 #!/usr/bin/env sh
-# ./ws <command> ...  — uses Python 3.9+ when present, otherwise the standalone binary in bin/.
+# ./ws <command> ...  — runs ws.py with Python 3.9+ (standard library only; nothing to download).
 DIR="$(cd "$(dirname "$0")" && pwd)"
 for py in python3 python; do
   if command -v "$py" >/dev/null 2>&1 && "$py" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 9) else 1)' 2>/dev/null; then
     exec "$py" "$DIR/ws.py" "$@"
   fi
 done
-case "$(uname -s)-$(uname -m)" in
-  Linux-x86_64)                BIN="$DIR/bin/ws-linux-x64" ;;
-  Darwin-arm64)                BIN="$DIR/bin/ws-macos-arm64" ;;
-  MINGW*|MSYS*|CYGWIN*)        BIN="$DIR/bin/ws.exe" ;;
-  *)                           BIN="" ;;
-esac
-if [ -n "$BIN" ] && [ -f "$BIN" ]; then
-  [ -x "$BIN" ] || chmod +x "$BIN" 2>/dev/null
-  WS_ROOT="$DIR" exec "$BIN" "$@"
-fi
-echo "ws: no Python 3.9+ and no prebuilt binary for $(uname -s)-$(uname -m) in bin/." >&2
+echo "ws: Python 3.9+ not found." >&2
 echo "ws: see docs/agent-init.md to build the workspace with your coding agent instead." >&2
 exit 1
 ````
@@ -1232,20 +1614,19 @@ exit 1
 
 ### `ws.cmd`
 
-Modo `100644` · 710 bytes · termina com quebra de linha: sim.
+Modo `100644` · 581 bytes · termina com quebra de linha: sim.
 
-<!-- ws-rebuild:file path="ws.cmd" mode="100644" bytes="710" git-blob-sha1="2835fea9776fa96e016b7b813871fe1a3e038f06" sha256="bdbf24c86ed5d75b82d8b2275eca1b74655b444007040771547919676f85fb02" trailing-newline="yes" -->
+<!-- ws-rebuild:file path="ws.cmd" mode="100644" bytes="581" git-blob-sha1="cb8f79cef3cbb69a477433bdd7830dc2adb12d4e" sha256="a0a8b11b4e317d18636688e4c207b46de8c62be5f5abe7170ceffbbc3d4f9633" trailing-newline="yes" -->
 ````bat
 @echo off
-rem ws <command> ...  - uses Python 3.9+ when present, otherwise bin\ws.exe (no install needed).
+rem ws <command> ...  - runs ws.py with Python 3.9+ (standard library only; nothing to download).
 setlocal
 set "WS_DIR=%~dp0"
 py -3 -c "import sys; sys.exit(0 if sys.version_info>=(3,9) else 1)" >nul 2>nul
 if not errorlevel 1 goto :py
 python -c "import sys; sys.exit(0 if sys.version_info>=(3,9) else 1)" >nul 2>nul
 if not errorlevel 1 goto :python
-if exist "%WS_DIR%bin\ws.exe" goto :exe
-echo ws: no Python 3.9+ and no bin\ws.exe. See docs\agent-init.md to build the workspace with your coding agent. 1>&2
+echo ws: Python 3.9+ not found. See docs\agent-init.md to build the workspace with your coding agent. 1>&2
 exit /b 1
 :py
 py -3 "%WS_DIR%ws.py" %*
@@ -1253,30 +1634,26 @@ exit /b %ERRORLEVEL%
 :python
 python "%WS_DIR%ws.py" %*
 exit /b %ERRORLEVEL%
-:exe
-set "WS_ROOT=%WS_DIR:~0,-1%"
-"%WS_DIR%bin\ws.exe" %*
-exit /b %ERRORLEVEL%
 ````
 <!-- ws-rebuild:end -->
 
 ### `ws.py`
 
-Modo `100755` · 71779 bytes · termina com quebra de linha: sim.
+Modo `100755` · 73362 bytes · termina com quebra de linha: sim.
 
-<!-- ws-rebuild:file path="ws.py" mode="100755" bytes="71779" git-blob-sha1="0346e90850504a1d89db8b249c7bebc82fa2ee2c" sha256="756107480e4a2df0d30f6525d2a4732bbceda51ae3fa5884adabd6639dcea567" trailing-newline="yes" -->
+<!-- ws-rebuild:file path="ws.py" mode="100755" bytes="73362" git-blob-sha1="bc0380abfc8d4014ce1d5644278710d9c76b51bd" sha256="9185347750321fbd1655569fe339831410695ced097f6c03cdfc32fe3dda2374" trailing-newline="yes" -->
 ````python
 #!/usr/bin/env python3
 """ws.py — generic multi-repo workspace kit.
 
 A workspace is a configuration-only repository that sits *next to* the product
-repositories and explains them to humans and coding agents (Claude Code, OpenCode,
-Codex...). This script reads the repositories you give it, works out what each one
-is (stack, role, checks, ports, env vars, CI, docs) and how they relate, and writes
-the workspace files: workspace.json, AGENTS.md, CLAUDE.md, GLOSSARY-MAP.md,
-OPS-QUEUE.md, opencode.jsonc and .claude/settings.json.
+repositories and explains them to humans and to Claude Code. This script reads the
+repositories you give it, works out what each one is (stack, role, checks, ports, env
+vars, CI, docs) and how they relate, and writes the workspace files: workspace.json,
+AGENTS.md, CLAUDE.md, GLOSSARY-MAP.md, OPS-QUEUE.md and .claude/settings.json.
 
-Pure Python 3.9+ standard library. Works on Linux, macOS and Windows.
+Pure Python 3.9+ standard library: nothing to install or download. Works on Linux,
+macOS and Windows.
 
     python ws.py init <repo> [<repo> ...]   # clone (if needed), detect, generate
     python ws.py add <repo> [...]           # add repositories to an existing workspace
@@ -1304,17 +1681,13 @@ import subprocess
 import sys
 from pathlib import Path
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 
 
 def _workspace_root() -> Path:
-    """The workspace is the folder holding ws.py, or — for the standalone binaries in bin/,
-    built with PyInstaller — the folder above bin/. WS_ROOT overrides both."""
+    """The workspace is the folder holding ws.py; WS_ROOT overrides it."""
     if os.environ.get("WS_ROOT"):
         return Path(os.environ["WS_ROOT"]).resolve()
-    if getattr(sys, "frozen", False):
-        exe_dir = Path(sys.executable).resolve().parent
-        return exe_dir.parent if exe_dir.name == "bin" else exe_dir
     return Path(__file__).resolve().parent
 
 
@@ -2240,52 +2613,83 @@ seu próprio `AGENTS.md`/`README.md`, que prevalece quando se trabalha dentro de
 
 ## Como o trabalho flui
 
-- **Início de sessão:** `ws status` (`ws.cmd` no Windows, `./ws` nos demais) (fetch de todos, branch/dirty/behind de cada um).
-- **Edite num worktree:** `ws worktree <alias> feat/<slug>` cria `.worktrees/<alias>/<slug>`
-  a partir de `origin/<base>`; o checkout principal fica limpo.
-- **Um gate:** `ws verify <alias|caminho-do-worktree> [--full]`; logs vão para `evidence/`.
-- **Vocabulário:** `GLOSSARY-MAP.md`. **Pendências humanas/credenciais:** `OPS-QUEUE.md`.
+O trabalho segue o **fluxo principal das skills do Matt Pocock** (plugin `mattpocock-skills`,
+configurado pelo `/workspace-init`). Na dúvida sobre qual skill usar, digite `/ask-matt`.
+
+**Início de sessão:** `/bootstrap` — roda `ws status` (`ws.cmd` no Windows, `./ws` nos demais):
+fetch de todos os repositórios e branch/dirty/behind de cada um.
+
+**Fluxo principal — da ideia à entrega:**
+
+1. **`/grill-with-docs`** — afia a ideia em entrevista antes de qualquer código. O que se decide
+   fica registrado: termos no glossário do repositório afetado (`contexts/<alias>/GLOSSARY.md`,
+   indexado pelo `GLOSSARY-MAP.md`) e decisões difíceis de reverter em ADR — `docs/adr/` quando
+   cruzam repositórios, `contexts/<alias>/docs/adr/` quando são de um só.
+   Pergunta que só se responde rodando código → `/handoff`, `/prototype` numa sessão nova e
+   `/handoff` de volta com o que se aprendeu.
+2. **Cabe numa sessão?** Sim → `/implement` aqui mesmo. Não → **`/to-spec`** e **`/to-tickets`**
+   (tickets com bloqueios, no rastreador de `docs/agents/issue-tracker.md`) → **`/implement`**
+   por ticket, com `/clear` entre eles.
+3. **Dentro do `/implement`**, em cada repositório tocado:
+   - **`ws worktree <alias> feat/<slug>`** antes da primeira edição: o trabalho acontece em
+     `.worktrees/<alias>/<slug>`, nunca no checkout principal. A sessão roda no workspace, então
+     edições, commits e diffs são feitos **no worktree** (`git -C .worktrees/<alias>/<slug> ...`),
+     nunca no próprio workspace;
+   - **`/tdd`** — uma fatia vermelho → verde por vez;
+   - **`ws verify <caminho-do-worktree> --full`** é o gate: só segue com os checks verdes
+     (logs em `evidence/`);
+   - **`/code-review`** — Standards + Spec, sobre o diff do worktree contra `origin/<base>`.
+4. **`/pr`** — monta o corpo do PR. Um PR por repositório; a mudança correspondente em outro
+   repositório é outro PR, citando o primeiro.
+5. **`/retro`** — fecha o ciclo melhorando o ambiente (este `AGENTS.md`, checks, padrões), não o
+   código.
+
+**Entradas laterais:** issue ou pedido que chegou de fora → `/triage`; algo quebrado →
+`/diagnosing-bugs` (depois `/retro`); esforço grande e nebuloso, que não cabe numa sessão →
+`/wayfinder` e depois `/to-spec`. Passo que só um humano faz (credencial, painel, migração) →
+`/wizard`; decisões e credenciais pendentes → `OPS-QUEUE.md`.
 
 ## Contexto e tokens
 
-- Dê grep ou consulte o índice primeiro; leia janelas limitadas, nunca a árvore inteira.
-- A thread carrega o resumo; saída longa vai para arquivo em `evidence/`.
+- Do `/grill-with-docs` ao `/to-tickets`, uma janela só: não limpe no meio. Se a sessão se
+  aproximar de ~150k tokens antes do `/to-tickets`, `/compact` na troca de fase mais próxima.
+  Cada `/implement` começa limpo (`/clear`), a partir do ticket.
+- Na troca de fase, escolha entre continuar, `/clear`, subagente, `/handoff` (para outro
+  diretório, ferramenta ou pessoa, ou para separar uma tarefa lateral) e `/compact` — o
+  `/ask-matt` explica quando usar cada um.
+- Leia de forma limitada (grep antes de abrir, nunca a árvore inteira); saída longa vai para
+  arquivo em `evidence/`, não para a conversa.
 """
 
 CLAUDE_MD = """# CLAUDE.md
 
 @AGENTS.md
 
-<!-- O mapa do workspace mora no AGENTS.md (lido também por OpenCode/Codex). Coloque aqui
-     apenas o que for específico do Claude Code. -->
+<!-- O mapa do workspace mora no AGENTS.md. Coloque aqui apenas o que for específico do
+     Claude Code. -->
 - Os repositórios ficam fora desta pasta; `.claude/settings.json` já os libera em
-  `additionalDirectories`. Rode `/workspace-init` para enriquecer contratos e glossário.
+  `additionalDirectories`.
+- Workspace recém-criado? Rode `/workspace-init`: ele completa os contratos entre os
+  repositórios e configura as skills do Matt Pocock (a seção `## Agent skills`).
+- **Nunca rode `/setup-matt-pocock-skills` aqui**, mesmo que uma skill peça: ele assume um
+  repositório só e sobrescreveria a configuração multi-repositório. Para reconfigurar, rode
+  `/workspace-init` de novo.
 """
 
-GLOSSARY_TEMPLATE = """# GLOSSARY-MAP — uma palavra por conceito, entre os repositórios
+GLOSSARY_TEMPLATE = """# Glossary Map — {project}
 
-Os repositórios descrevem os mesmos objetos. Quando API, banco e interface divergem no
-vocabulário, o vazamento chega ao usuário. Este mapa é o desempate: descritivo do código como
-ele é e prescritivo sobre as palavras usadas na interface.
+Cada repositório é um **contexto**, com a própria linguagem. Este mapa é o índice que as skills
+do Matt Pocock (`/domain-modeling`, `/grill-with-docs`) leem para achar o glossário certo.
 
-Escopo: {scope}.
+- Os glossários e as ADRs de cada contexto moram **neste workspace**, em `contexts/<alias>/`
+  (`GLOSSARY.md` e `docs/adr/`), nunca dentro dos repositórios de produto. Decisões que cruzam
+  repositórios vão em `docs/adr/`.
+- São criados sob demanda, quando o primeiro termo ou decisão é resolvido: um link para um
+  arquivo que ainda não existe é normal.
+- O bloco abaixo é regenerado pelo `ws refresh` (contextos e relações detectadas); escreva
+  fora dele.
 
-## A regra de borda
-
-O banco e a API podem falar o termo técnico; a interface fala o termo do usuário. Mapeie na
-borda (cliente de API ou componente), nunca renomeando o domínio no backend.
-
-## Termos
-
-| Termo | Significa | Fonte canônica | Interface pode dizer | Nunca na interface |
-|---|---|---|---|---|
-| _(exemplo)_ **pedido** | a compra do cliente, do carrinho à entrega | `<repo>/src/orders/` | pedido | order, ticket |
-
-## Como mudar este mapa
-
-1. Uma palavra nova para um objeto que já existe entra aqui — e na interface, quando visível.
-2. Se um termo está errado (não só faltando), registre a decisão antes de renomear.
-3. Nunca adicione sinônimo. Se precisam de duas palavras, são dois objetos.
+{block}
 """
 
 OPS_TEMPLATE = """# OPS-QUEUE — decisões que não são código
@@ -2318,7 +2722,8 @@ apenas o mapa e as ferramentas que amarram os repositórios para humanos e agent
 
 ## Uso
 
-`./ws` (Linux/macOS) ou `ws.cmd` (Windows) — usam Python se houver, senão o executável de `bin/`.
+`./ws` (Linux/macOS) ou `ws.cmd` (Windows) — rodam o `ws.py` com o Python 3.9+ da máquina
+(só biblioteca padrão; nada a instalar ou baixar).
 
 ```sh
 ./ws clone      # máquina nova: clona os repositórios que faltam
@@ -2329,10 +2734,11 @@ apenas o mapa e as ferramentas que amarram os repositórios para humanos e agent
 ./ws refresh    # re-detecta tudo e regenera os blocos gerados
 ```
 
-Sem como rodar nada na máquina? O agente monta tudo seguindo `docs/agent-init.md`.
+Sem Python na máquina? O agente monta tudo seguindo `docs/agent-init.md`.
 
-Abra a sessão do agente (Claude Code, OpenCode, Codex) **nesta pasta**: o mapa é o
-[`AGENTS.md`](AGENTS.md). Para o agente completar contratos e glossário, rode `/workspace-init`.
+Abra o Claude Code **nesta pasta**: o mapa é o [`AGENTS.md`](AGENTS.md). Na primeira vez, rode
+`/workspace-init` (completa os contratos e configura as skills do Matt Pocock). Depois, todo
+trabalho começa com `/grill-with-docs`; na dúvida, `/ask-matt`.
 
 Documentação do kit: [`docs/ws-kit.md`](docs/ws-kit.md).
 """
@@ -2365,34 +2771,15 @@ def gen_ops(m):
     return "\n\n---\n\n".join(items) or "_(nada pendente detectado)_"
 
 
-def gen_opencode(m):
-    refs = {r["alias"]: {"path": r["path"], "description": (r.get("purpose") or r["detect"]["description"]
-                                                            or f"{ROLE_LABEL.get(r['detect']['role'])}: {stack_line(r)}")}
-            for r in m["repos"]}
-    edit_denies = [{"action": "edit", "resource": f"{Path(resolve_path(r['path'])).as_posix()}/*", "effect": "deny"}
-                   for r in m["repos"]]
-    cfg = {
-        "$schema": "https://opencode.ai/config.json",
-        "references": refs,
-        "lsp": False,
-        "permissions": [
-            {"action": "read", "resource": "*.env*", "effect": "deny"},
-            {"action": "edit", "resource": "*.env*", "effect": "deny"},
-            {"action": "read", "resource": "*.env.example", "effect": "allow"},
-            {"action": "read", "resource": "*.tfvars", "effect": "deny"},
-            {"action": "edit", "resource": "*.tfvars", "effect": "deny"},
-            {"action": "read", "resource": "*.tfvars.example", "effect": "allow"},
-            *edit_denies,
-            {"action": "bash", "resource": "git push --force*", "effect": "deny"},
-            {"action": "bash", "resource": "gh pr merge*", "effect": "deny"},
-            {"action": "bash", "resource": "terraform apply*", "effect": "ask"},
-            {"action": "bash", "resource": "terraform destroy*", "effect": "ask"},
-        ],
-    }
-    header = ("// ws:managed — gerado por ws.py. Apague esta linha para assumir o arquivo\n"
-              "// (o refresh deixa de sobrescrevê-lo). Checkouts principais são edit-deny:\n"
-              "// edições acontecem em .worktrees/ (python ws.py worktree).\n")
-    return header + json.dumps(cfg, indent=2, ensure_ascii=False)
+def gen_glossary_block(m):
+    """Contexts + Relationships in the GLOSSARY-MAP.md format the Matt Pocock skills read:
+    one context per repository, its glossary under contexts/<alias>/ in this workspace."""
+    contexts = [f"- [{r['alias']}](./contexts/{r['alias']}/GLOSSARY.md): "
+                f"{r.get('purpose') or r['detect']['description'] or ROLE_LABEL.get(r['detect']['role'], '') + ' — ' + stack_line(r)}"
+                for r in m["repos"]]
+    rels = [f"- **{x['from']} → {x['to']}**: {x['detail']}" + (" _(inferido — confirme)_" if x["inferred"] else "")
+            for x in m.get("relations", [])] or ["- _(nenhuma relação detectada; descreva-as em **Contratos cross-repo** no `AGENTS.md`)_"]
+    return "## Contexts\n\n" + "\n".join(contexts) + "\n\n## Relationships\n\n" + "\n".join(rels)
 
 
 def merge_claude_settings(path: Path, m) -> str:
@@ -2431,8 +2818,16 @@ def generate(m, dry=False):
 
     if not (WS / "CLAUDE.md").exists():
         write(WS / "CLAUDE.md", CLAUDE_MD, dry)
-    if not (WS / "GLOSSARY-MAP.md").exists():
-        write(WS / "GLOSSARY-MAP.md", GLOSSARY_TEMPLATE.format(scope=", ".join(f"`{r['alias']}`" for r in m["repos"])), dry)
+    gmap = WS / "GLOSSARY-MAP.md"
+    cur_gmap = read(gmap)
+    if not cur_gmap:
+        write(gmap, GLOSSARY_TEMPLATE.format(project=m["project"], block=mark("contexts", gen_glossary_block(m))), dry)
+    elif "<!-- ws:begin contexts -->" in cur_gmap:
+        write(gmap, replace_blocks(cur_gmap, {"contexts": gen_glossary_block(m)}), dry)
+    else:
+        warn("GLOSSARY-MAP.md has no `ws:begin contexts` block, so it was left untouched. The Matt Pocock "
+             "skills read it as an index of contexts: move its terms to contexts/<alias>/GLOSSARY.md, "
+             "delete the file and run `ws refresh` to regenerate it.")
     ops = WS / "OPS-QUEUE.md"
     ops_text = gen_ops(m)
     cur_ops = read(ops)
@@ -2450,9 +2845,6 @@ def generate(m, dry=False):
         body = re.search(r"<!-- ws:begin readme-repos -->\n(.*?)\n<!-- ws:end readme-repos -->", new, re.S).group(1)
         write(readme, replace_blocks(cur_readme, {"readme-repos": body}), dry)
 
-    oc = WS / "opencode.jsonc"
-    if not oc.exists() or read(oc).startswith("// ws:managed"):
-        write(oc, gen_opencode(m), dry)
     write(WS / ".claude" / "settings.json", merge_claude_settings(WS / ".claude" / "settings.json", m), dry)
     save_manifest(m, dry)
 
@@ -2831,24 +3223,17 @@ if __name__ == "__main__":
 ````
 <!-- ws-rebuild:end -->
 
-## 7. Commit sugerido (opcional)
+## 6. Commit sugerido (opcional)
 
-Histórico original (só referência; não é reproduzível):
-
-- `6b60153 2026-12-14 feat: generic multi-repo workspace kit with repository-aware initializer`
-- `26d4e1f 2026-12-14 feat: run without Python via standalone binaries in bin/ and an agent-only init guide`
-- `0e8debb 2026-12-14 fix: force UTF-8 output on Windows; test on Python 3.9 via ubuntu-22.04`
-- `e1d300b 2026-12-14 ci: make macOS jobs optional so flaky macOS queues never block the Windows/Linux binaries`
-- `2185dbc 2026-12-14 chore(bin): rebuild standalone binaries [skip ci]`
-
-Para um commit único com o mesmo conteúdo:
+O histórico original não é reproduzível (seção 0, item 7). Para um commit único com o mesmo
+conteúdo:
 
 ```sh
 git add -A
-git commit -m "feat: generic multi-repo workspace kit (rebuilt from REBUILD.md, tree 8651c618564e)"
+git commit -m "feat: generic multi-repo workspace kit (rebuilt from REBUILD.md, tree 455735822567)"
 ```
 
-## 8. Ferramenta de reconstrução (`rebuild_ws.py`)
+## 7. Ferramenta de reconstrução (`rebuild_ws.py`)
 
 Extraia com o comando da seção 1 (ou copie o bloco literalmente). Só biblioteca padrão.
 
@@ -2857,27 +3242,24 @@ Extraia com o comando da seção 1 (ou copie o bloco literalmente). Só bibliote
 #!/usr/bin/env python3
 """Reconstroi o generic-workspace a partir do REBUILD.md, byte a byte, e prova a igualdade.
 
-Uso:  python rebuild_ws.py <REBUILD.md> <pasta-alvo-vazia> [--no-download] [--no-git]
+Uso:  python rebuild_ws.py <REBUILD.md> <pasta-alvo-vazia> [--no-git] [--no-self]
 
 - Escreve cada arquivo embutido exatamente como esta no bloco (UTF-8, LF, sem BOM).
 - Confere tamanho, SHA-256 e SHA-1 de blob git de cada arquivo; aborta na primeira diferenca.
-- Baixa os binarios de bin/ do commit fixado e confere os mesmos hashes.
 - Com git disponivel: git init -b main, git add, aplica os modos 100755 e compara o
   git write-tree com o tree esperado. Igual = nenhuma diferenca com o GitHub.
 - Por fim copia o proprio REBUILD.md para o caminho em que ele e versionado (docs/REBUILD.md),
   completando o repositorio publicado (--no-self para nao copiar).
-So biblioteca padrao. Python 3.9+.
+So biblioteca padrao, nada a baixar. Python 3.9+.
 """
 import hashlib
-import os
 import re
 import subprocess
 import sys
-import urllib.request
 from pathlib import Path
 
 MARK = "<!-- " + "ws-rebuild:"          # montado em partes para este arquivo nao casar consigo mesmo
-LINE = re.compile("^" + re.escape(MARK) + r"(file|binary|tree) (.*) -->$")
+LINE = re.compile("^" + re.escape(MARK) + r"(file|tree) (.*) -->$")
 ATTR = re.compile(r'([a-z0-9-]+)="([^"]*)"')
 
 
@@ -2894,7 +3276,7 @@ def check(path: str, data: bytes, a: dict) -> None:
 
 def parse(md_text: str):
     lines = md_text.split("\n")
-    i, files, binaries, tree = 0, [], [], None
+    i, files, tree = 0, [], None
     while i < len(lines):
         m = LINE.match(lines[i])
         if not m:
@@ -2903,8 +3285,6 @@ def parse(md_text: str):
         kind, a = m.group(1), dict(ATTR.findall(m.group(2)))
         if kind == "tree":
             tree = a
-        elif kind == "binary":
-            binaries.append(a)
         else:
             opening = lines[i + 1]
             fence = opening[: len(opening) - len(opening.lstrip("`"))]
@@ -2919,7 +3299,7 @@ def parse(md_text: str):
             files.append((a, body.encode("utf-8")))
             i = j
         i += 1
-    return files, binaries, tree
+    return files, tree
 
 
 def main() -> None:
@@ -2930,8 +3310,11 @@ def main() -> None:
     md, dest = Path(args[0]), Path(args[1]).resolve()
     if dest.exists() and any(p.name != ".git" for p in dest.iterdir()):
         sys.exit(f"{dest} precisa estar vazia")
-    files, binaries, tree = parse(md.read_bytes().decode("utf-8"))
-    if tree is None or int(tree["files"]) != len(files) + len(binaries):
+    raw = md.read_bytes()
+    if b"\r" in raw:
+        sys.exit(f"{md} tem CR (CRLF): salve-o de novo com LF, sem alterar nenhum outro byte")
+    files, tree = parse(raw.decode("utf-8"))
+    if tree is None or int(tree["files"]) != len(files):
         sys.exit("contagem de arquivos nao confere com o tree esperado")
 
     for a, data in files:
@@ -2943,24 +3326,13 @@ def main() -> None:
             out.chmod(0o755)
         print(f"ok   {a['mode']}  {a['path']}")
 
-    for a in binaries:
-        out = dest / a["path"]
-        out.parent.mkdir(parents=True, exist_ok=True)
-        if "--no-download" in flags:
-            print(f"pulado (--no-download)  {a['path']}  -> baixe de {a['url']}")
-            continue
-        with urllib.request.urlopen(a["url"], timeout=300) as r:
-            data = r.read()
-        check(a["path"], data, a)
-        out.write_bytes(data)
-        if a["mode"] == "100755":
-            out.chmod(0o755)
-        print(f"ok   {a['mode']}  {a['path']}  (baixado e conferido)")
-
-    if "--no-git" in flags or "--no-download" in flags:
+    if "--no-git" in flags:
         print("arquivos conferidos; comparacao de tree nao executada")
         return
-    g = lambda *c: subprocess.run(["git", "-C", str(dest), *c], check=True, capture_output=True, text=True).stdout.strip()
+
+    def g(*c):
+        return subprocess.run(["git", "-C", str(dest), *c], check=True, capture_output=True, text=True).stdout.strip()
+
     if not (dest / ".git").exists():
         g("init", "-q", "-b", "main")
     g("config", "core.autocrlf", "false")
@@ -2968,16 +3340,12 @@ def main() -> None:
     for a, _ in files:
         if a["mode"] == "100755":
             g("update-index", "--chmod=+x", a["path"])
-    for a in binaries:
-        if a["mode"] == "100755":
-            g("update-index", "--chmod=+x", a["path"])
     got = g("write-tree")
     if got != tree["sha1"]:
         sys.exit(f"TREE DIFERENTE: obtido {got}, esperado {tree['sha1']}")
-    print(f"IDENTICO: tree {got} == {tree['sha1']} (mesmo conteudo do commit {tree['commit']})")
+    print(f"IDENTICO: tree {got} == {tree['sha1']} (conteudo do commit {tree['commit']}, sem {tree['self']})")
     if "--no-self" in flags:
         return
-    # O proprio REBUILD.md tambem e versionado no repositorio, em tree["self"].
     selfp = dest / tree["self"]
     selfp.parent.mkdir(parents=True, exist_ok=True)
     selfp.write_bytes(md.read_bytes())
