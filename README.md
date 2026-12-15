@@ -14,6 +14,23 @@ projects/
 └── meuproduto-infra/       ← Terraform / Helm / CDK…
 ```
 
+## Um workspace = um produto
+
+O workspace é sempre o contexto de um **produto inteiro**: o conjunto de repositórios que, juntos,
+formam o produto. A sessão do Claude Code roda nele e enxerga todos de uma vez.
+
+- **Um `init` só, com todos os repositórios.** Repositório novo depois: `ws add`, e
+  `/workspace-init` de novo. Repositórios mudaram: `ws refresh`.
+- **Cada repositório continua com o próprio contexto:** glossário e ADRs em
+  `contexts/<alias>/`; decisões entre repositórios em `docs/adr/`; dentro de um repositório, o
+  `AGENTS.md`/`README.md` dele prevalece.
+- **Vários produtos, vários workspaces** (`acme-workspace`, `outro-workspace`). Um repositório
+  compartilhado, como uma biblioteca, pode entrar em mais de um: o workspace só aponta para o
+  caminho, não copia nada.
+- **Produto de um repositório só?** O kit não acrescenta muito: abra o Claude Code no próprio
+  repositório e rode `/setup-matt-pocock-skills` lá. O workspace vale a partir de dois
+  repositórios que precisam conversar.
+
 ## Começar
 
 ```sh
@@ -22,7 +39,7 @@ git clone https://github.com/rodolfolubeck/generic-workspace meuproduto-workspac
 cd meuproduto-workspace
 rm -rf .git && git init
 
-# 2. passe os repositórios — caminho local, URL git (GitHub, GitLab, Entire…), owner/repo
+# 2. passe todos os repositórios do produto de uma vez — caminho local, URL git, owner/repo
 ./ws init ../meuproduto-api https://github.com/org/meuproduto-ui.git org/meuproduto-infra
 # Windows: ws.cmd init ..\meuproduto-api ...
 
