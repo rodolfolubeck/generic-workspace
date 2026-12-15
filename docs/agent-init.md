@@ -1,16 +1,17 @@
 # Montar o workspace só com o agente (sem rodar nenhum script)
 
-Use este roteiro quando a máquina não puder rodar nem o `ws.py` (sem Python) nem os
-executáveis de `bin/` (política de segurança). Qualquer agente de código que leia arquivos e
-rode `git` serve: Claude Code, Devin, OpenCode, Codex, Copilot. O resultado tem o mesmo
-formato do que o `ws.py init` gera, então dá para rodar `ws.py refresh` depois, numa máquina
-que tenha o script, e ele continua de onde o agente parou.
+Use este roteiro quando a máquina não tiver Python 3.9+ para rodar o `ws.py`. O Claude Code
+lê os arquivos, roda `git` e escreve o resultado. O resultado tem o mesmo formato do que o
+`ws.py init` gera, então dá para rodar `ws.py refresh` depois, numa máquina que tenha Python, e
+ele continua de onde o agente parou.
 
 ## Como pedir
 
-Abra o agente na pasta do workspace e mande:
+Abra o Claude Code na pasta do workspace e mande:
 
 > Siga `docs/agent-init.md` para montar este workspace com os repositórios: `<lista>`.
+
+Depois, rode `/workspace-init`: ele pula a parte do script e configura as skills do Matt Pocock.
 
 ## Roteiro para o agente
 
@@ -90,10 +91,17 @@ Crie na raiz do workspace (substitua o README do kit se ele começar com `<!-- w
    **Repositórios** (tabela `Alias | Caminho | Papel | Stack | Checks rápidos`), **Relações
    detectadas** e **Detalhes por repositório**; fora do bloco: **Contratos cross-repo**
    (preenchidos de verdade, citando arquivos, com um diagrama ASCII do fluxo), **Regras de
-   ouro**, **Como o trabalho flui** e **Contexto e tokens**.
-3. **`CLAUDE.md`** — só `@AGENTS.md` e notas específicas do Claude Code.
-4. **`GLOSSARY-MAP.md`** — termos de domínio que aparecem em mais de um repo:
-   `Termo | Significa | Fonte canônica | Interface pode dizer | Nunca na interface`.
+   ouro**, **Como o trabalho flui** e **Contexto e tokens**. As seções fixas (do parágrafo de
+   abertura às **Regras de ouro**, **Como o trabalho flui** — o fluxo principal do Matt Pocock — e
+   **Contexto e tokens**) são copiadas **literalmente** do `AGENTS_TEMPLATE` em `ws.py`: leia o
+   arquivo, não precisa rodá-lo.
+3. **`CLAUDE.md`** — copie o `CLAUDE_MD` de `ws.py` (`@AGENTS.md` e notas do Claude Code).
+4. **`GLOSSARY-MAP.md`** — copie o `GLOSSARY_TEMPLATE` de `ws.py` e, entre
+   `<!-- ws:begin contexts -->` e `<!-- ws:end contexts -->`, escreva `## Contexts` com uma linha
+   por repo (`- [<alias>](./contexts/<alias>/GLOSSARY.md): <propósito>`) e `## Relationships`
+   com uma linha por relação (`- **<de> → <para>**: <detalhe>`, com _(inferido — confirme)_
+   quando for o caso). Não crie `contexts/` nem `docs/adr/`: as skills do Matt os criam sob
+   demanda.
 5. **`OPS-QUEUE.md`** — bloco `<!-- ws:begin detected -->…<!-- ws:end detected -->` com `.env` a
    preencher, conflitos de porta, relações inferidas e repos sem `AGENTS.md`; depois
    `## Itens manuais` com o que só um humano decide.
@@ -102,8 +110,6 @@ Crie na raiz do workspace (substitua o README do kit se ele começar com `<!-- w
    `Read(**/*.tfvars)`, `Read(**/*.pem)`, `Read(**/*.key)`, `Edit(**/.env)`, `Edit(**/*.tfvars)`,
    `Bash(git push --force:*)`, `Bash(git push -f:*)`, `Bash(gh pr merge:*)`; `ask`:
    `Bash(terraform apply:*)`, `Bash(terraform destroy:*)`, `Bash(git push:*)`.
-7. **`opencode.jsonc`** (se usar OpenCode) — primeira linha `// ws:managed`, `references`
-   com `path` e `description` de cada repo, `lsp: false` e as mesmas permissões.
 
 ### 5. Sem script para o dia a dia
 
@@ -117,4 +123,5 @@ Crie na raiz do workspace (substitua o README do kit se ele começar com `<!-- w
 ### 6. Relatório final
 
 Liste o que cada repo é, os contratos encontrados e o que não deu para determinar (isso vai
-para o `OPS-QUEUE.md`).
+para o `OPS-QUEUE.md`). Termine pedindo ao usuário para rodar `/workspace-init`, que configura
+as skills do Matt Pocock (o passo 4 dele não depende de Python).

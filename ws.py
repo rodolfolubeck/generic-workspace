@@ -2,13 +2,13 @@
 """ws.py — generic multi-repo workspace kit.
 
 A workspace is a configuration-only repository that sits *next to* the product
-repositories and explains them to humans and coding agents (Claude Code, OpenCode,
-Codex...). This script reads the repositories you give it, works out what each one
-is (stack, role, checks, ports, env vars, CI, docs) and how they relate, and writes
-the workspace files: workspace.json, AGENTS.md, CLAUDE.md, GLOSSARY-MAP.md,
-OPS-QUEUE.md, opencode.jsonc and .claude/settings.json.
+repositories and explains them to humans and to Claude Code. This script reads the
+repositories you give it, works out what each one is (stack, role, checks, ports, env
+vars, CI, docs) and how they relate, and writes the workspace files: workspace.json,
+AGENTS.md, CLAUDE.md, GLOSSARY-MAP.md, OPS-QUEUE.md and .claude/settings.json.
 
-Pure Python 3.9+ standard library. Works on Linux, macOS and Windows.
+Pure Python 3.9+ standard library: nothing to install or download. Works on Linux,
+macOS and Windows.
 
     python ws.py init <repo> [<repo> ...]   # clone (if needed), detect, generate
     python ws.py add <repo> [...]           # add repositories to an existing workspace
@@ -36,17 +36,13 @@ import subprocess
 import sys
 from pathlib import Path
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 
 
 def _workspace_root() -> Path:
-    """The workspace is the folder holding ws.py, or — for the standalone binaries in bin/,
-    built with PyInstaller — the folder above bin/. WS_ROOT overrides both."""
+    """The workspace is the folder holding ws.py; WS_ROOT overrides it."""
     if os.environ.get("WS_ROOT"):
         return Path(os.environ["WS_ROOT"]).resolve()
-    if getattr(sys, "frozen", False):
-        exe_dir = Path(sys.executable).resolve().parent
-        return exe_dir.parent if exe_dir.name == "bin" else exe_dir
     return Path(__file__).resolve().parent
 
 
@@ -972,52 +968,83 @@ seu próprio `AGENTS.md`/`README.md`, que prevalece quando se trabalha dentro de
 
 ## Como o trabalho flui
 
-- **Início de sessão:** `ws status` (`ws.cmd` no Windows, `./ws` nos demais) (fetch de todos, branch/dirty/behind de cada um).
-- **Edite num worktree:** `ws worktree <alias> feat/<slug>` cria `.worktrees/<alias>/<slug>`
-  a partir de `origin/<base>`; o checkout principal fica limpo.
-- **Um gate:** `ws verify <alias|caminho-do-worktree> [--full]`; logs vão para `evidence/`.
-- **Vocabulário:** `GLOSSARY-MAP.md`. **Pendências humanas/credenciais:** `OPS-QUEUE.md`.
+O trabalho segue o **fluxo principal das skills do Matt Pocock** (plugin `mattpocock-skills`,
+configurado pelo `/workspace-init`). Na dúvida sobre qual skill usar, digite `/ask-matt`.
+
+**Início de sessão:** `/bootstrap` — roda `ws status` (`ws.cmd` no Windows, `./ws` nos demais):
+fetch de todos os repositórios e branch/dirty/behind de cada um.
+
+**Fluxo principal — da ideia à entrega:**
+
+1. **`/grill-with-docs`** — afia a ideia em entrevista antes de qualquer código. O que se decide
+   fica registrado: termos no glossário do repositório afetado (`contexts/<alias>/GLOSSARY.md`,
+   indexado pelo `GLOSSARY-MAP.md`) e decisões difíceis de reverter em ADR — `docs/adr/` quando
+   cruzam repositórios, `contexts/<alias>/docs/adr/` quando são de um só.
+   Pergunta que só se responde rodando código → `/handoff`, `/prototype` numa sessão nova e
+   `/handoff` de volta com o que se aprendeu.
+2. **Cabe numa sessão?** Sim → `/implement` aqui mesmo. Não → **`/to-spec`** e **`/to-tickets`**
+   (tickets com bloqueios, no rastreador de `docs/agents/issue-tracker.md`) → **`/implement`**
+   por ticket, com `/clear` entre eles.
+3. **Dentro do `/implement`**, em cada repositório tocado:
+   - **`ws worktree <alias> feat/<slug>`** antes da primeira edição: o trabalho acontece em
+     `.worktrees/<alias>/<slug>`, nunca no checkout principal. A sessão roda no workspace, então
+     edições, commits e diffs são feitos **no worktree** (`git -C .worktrees/<alias>/<slug> ...`),
+     nunca no próprio workspace;
+   - **`/tdd`** — uma fatia vermelho → verde por vez;
+   - **`ws verify <caminho-do-worktree> --full`** é o gate: só segue com os checks verdes
+     (logs em `evidence/`);
+   - **`/code-review`** — Standards + Spec, sobre o diff do worktree contra `origin/<base>`.
+4. **`/pr`** — monta o corpo do PR. Um PR por repositório; a mudança correspondente em outro
+   repositório é outro PR, citando o primeiro.
+5. **`/retro`** — fecha o ciclo melhorando o ambiente (este `AGENTS.md`, checks, padrões), não o
+   código.
+
+**Entradas laterais:** issue ou pedido que chegou de fora → `/triage`; algo quebrado →
+`/diagnosing-bugs` (depois `/retro`); esforço grande e nebuloso, que não cabe numa sessão →
+`/wayfinder` e depois `/to-spec`. Passo que só um humano faz (credencial, painel, migração) →
+`/wizard`; decisões e credenciais pendentes → `OPS-QUEUE.md`.
 
 ## Contexto e tokens
 
-- Dê grep ou consulte o índice primeiro; leia janelas limitadas, nunca a árvore inteira.
-- A thread carrega o resumo; saída longa vai para arquivo em `evidence/`.
+- Do `/grill-with-docs` ao `/to-tickets`, uma janela só: não limpe no meio. Se a sessão se
+  aproximar de ~150k tokens antes do `/to-tickets`, `/compact` na troca de fase mais próxima.
+  Cada `/implement` começa limpo (`/clear`), a partir do ticket.
+- Na troca de fase, escolha entre continuar, `/clear`, subagente, `/handoff` (para outro
+  diretório, ferramenta ou pessoa, ou para separar uma tarefa lateral) e `/compact` — o
+  `/ask-matt` explica quando usar cada um.
+- Leia de forma limitada (grep antes de abrir, nunca a árvore inteira); saída longa vai para
+  arquivo em `evidence/`, não para a conversa.
 """
 
 CLAUDE_MD = """# CLAUDE.md
 
 @AGENTS.md
 
-<!-- O mapa do workspace mora no AGENTS.md (lido também por OpenCode/Codex). Coloque aqui
-     apenas o que for específico do Claude Code. -->
+<!-- O mapa do workspace mora no AGENTS.md. Coloque aqui apenas o que for específico do
+     Claude Code. -->
 - Os repositórios ficam fora desta pasta; `.claude/settings.json` já os libera em
-  `additionalDirectories`. Rode `/workspace-init` para enriquecer contratos e glossário.
+  `additionalDirectories`.
+- Workspace recém-criado? Rode `/workspace-init`: ele completa os contratos entre os
+  repositórios e configura as skills do Matt Pocock (a seção `## Agent skills`).
+- **Nunca rode `/setup-matt-pocock-skills` aqui**, mesmo que uma skill peça: ele assume um
+  repositório só e sobrescreveria a configuração multi-repositório. Para reconfigurar, rode
+  `/workspace-init` de novo.
 """
 
-GLOSSARY_TEMPLATE = """# GLOSSARY-MAP — uma palavra por conceito, entre os repositórios
+GLOSSARY_TEMPLATE = """# Glossary Map — {project}
 
-Os repositórios descrevem os mesmos objetos. Quando API, banco e interface divergem no
-vocabulário, o vazamento chega ao usuário. Este mapa é o desempate: descritivo do código como
-ele é e prescritivo sobre as palavras usadas na interface.
+Cada repositório é um **contexto**, com a própria linguagem. Este mapa é o índice que as skills
+do Matt Pocock (`/domain-modeling`, `/grill-with-docs`) leem para achar o glossário certo.
 
-Escopo: {scope}.
+- Os glossários e as ADRs de cada contexto moram **neste workspace**, em `contexts/<alias>/`
+  (`GLOSSARY.md` e `docs/adr/`), nunca dentro dos repositórios de produto. Decisões que cruzam
+  repositórios vão em `docs/adr/`.
+- São criados sob demanda, quando o primeiro termo ou decisão é resolvido: um link para um
+  arquivo que ainda não existe é normal.
+- O bloco abaixo é regenerado pelo `ws refresh` (contextos e relações detectadas); escreva
+  fora dele.
 
-## A regra de borda
-
-O banco e a API podem falar o termo técnico; a interface fala o termo do usuário. Mapeie na
-borda (cliente de API ou componente), nunca renomeando o domínio no backend.
-
-## Termos
-
-| Termo | Significa | Fonte canônica | Interface pode dizer | Nunca na interface |
-|---|---|---|---|---|
-| _(exemplo)_ **pedido** | a compra do cliente, do carrinho à entrega | `<repo>/src/orders/` | pedido | order, ticket |
-
-## Como mudar este mapa
-
-1. Uma palavra nova para um objeto que já existe entra aqui — e na interface, quando visível.
-2. Se um termo está errado (não só faltando), registre a decisão antes de renomear.
-3. Nunca adicione sinônimo. Se precisam de duas palavras, são dois objetos.
+{block}
 """
 
 OPS_TEMPLATE = """# OPS-QUEUE — decisões que não são código
@@ -1050,7 +1077,8 @@ apenas o mapa e as ferramentas que amarram os repositórios para humanos e agent
 
 ## Uso
 
-`./ws` (Linux/macOS) ou `ws.cmd` (Windows) — usam Python se houver, senão o executável de `bin/`.
+`./ws` (Linux/macOS) ou `ws.cmd` (Windows) — rodam o `ws.py` com o Python 3.9+ da máquina
+(só biblioteca padrão; nada a instalar ou baixar).
 
 ```sh
 ./ws clone      # máquina nova: clona os repositórios que faltam
@@ -1061,10 +1089,11 @@ apenas o mapa e as ferramentas que amarram os repositórios para humanos e agent
 ./ws refresh    # re-detecta tudo e regenera os blocos gerados
 ```
 
-Sem como rodar nada na máquina? O agente monta tudo seguindo `docs/agent-init.md`.
+Sem Python na máquina? O agente monta tudo seguindo `docs/agent-init.md`.
 
-Abra a sessão do agente (Claude Code, OpenCode, Codex) **nesta pasta**: o mapa é o
-[`AGENTS.md`](AGENTS.md). Para o agente completar contratos e glossário, rode `/workspace-init`.
+Abra o Claude Code **nesta pasta**: o mapa é o [`AGENTS.md`](AGENTS.md). Na primeira vez, rode
+`/workspace-init` (completa os contratos e configura as skills do Matt Pocock). Depois, todo
+trabalho começa com `/grill-with-docs`; na dúvida, `/ask-matt`.
 
 Documentação do kit: [`docs/ws-kit.md`](docs/ws-kit.md).
 """
@@ -1097,34 +1126,15 @@ def gen_ops(m):
     return "\n\n---\n\n".join(items) or "_(nada pendente detectado)_"
 
 
-def gen_opencode(m):
-    refs = {r["alias"]: {"path": r["path"], "description": (r.get("purpose") or r["detect"]["description"]
-                                                            or f"{ROLE_LABEL.get(r['detect']['role'])}: {stack_line(r)}")}
-            for r in m["repos"]}
-    edit_denies = [{"action": "edit", "resource": f"{Path(resolve_path(r['path'])).as_posix()}/*", "effect": "deny"}
-                   for r in m["repos"]]
-    cfg = {
-        "$schema": "https://opencode.ai/config.json",
-        "references": refs,
-        "lsp": False,
-        "permissions": [
-            {"action": "read", "resource": "*.env*", "effect": "deny"},
-            {"action": "edit", "resource": "*.env*", "effect": "deny"},
-            {"action": "read", "resource": "*.env.example", "effect": "allow"},
-            {"action": "read", "resource": "*.tfvars", "effect": "deny"},
-            {"action": "edit", "resource": "*.tfvars", "effect": "deny"},
-            {"action": "read", "resource": "*.tfvars.example", "effect": "allow"},
-            *edit_denies,
-            {"action": "bash", "resource": "git push --force*", "effect": "deny"},
-            {"action": "bash", "resource": "gh pr merge*", "effect": "deny"},
-            {"action": "bash", "resource": "terraform apply*", "effect": "ask"},
-            {"action": "bash", "resource": "terraform destroy*", "effect": "ask"},
-        ],
-    }
-    header = ("// ws:managed — gerado por ws.py. Apague esta linha para assumir o arquivo\n"
-              "// (o refresh deixa de sobrescrevê-lo). Checkouts principais são edit-deny:\n"
-              "// edições acontecem em .worktrees/ (python ws.py worktree).\n")
-    return header + json.dumps(cfg, indent=2, ensure_ascii=False)
+def gen_glossary_block(m):
+    """Contexts + Relationships in the GLOSSARY-MAP.md format the Matt Pocock skills read:
+    one context per repository, its glossary under contexts/<alias>/ in this workspace."""
+    contexts = [f"- [{r['alias']}](./contexts/{r['alias']}/GLOSSARY.md): "
+                f"{r.get('purpose') or r['detect']['description'] or ROLE_LABEL.get(r['detect']['role'], '') + ' — ' + stack_line(r)}"
+                for r in m["repos"]]
+    rels = [f"- **{x['from']} → {x['to']}**: {x['detail']}" + (" _(inferido — confirme)_" if x["inferred"] else "")
+            for x in m.get("relations", [])] or ["- _(nenhuma relação detectada; descreva-as em **Contratos cross-repo** no `AGENTS.md`)_"]
+    return "## Contexts\n\n" + "\n".join(contexts) + "\n\n## Relationships\n\n" + "\n".join(rels)
 
 
 def merge_claude_settings(path: Path, m) -> str:
@@ -1163,8 +1173,16 @@ def generate(m, dry=False):
 
     if not (WS / "CLAUDE.md").exists():
         write(WS / "CLAUDE.md", CLAUDE_MD, dry)
-    if not (WS / "GLOSSARY-MAP.md").exists():
-        write(WS / "GLOSSARY-MAP.md", GLOSSARY_TEMPLATE.format(scope=", ".join(f"`{r['alias']}`" for r in m["repos"])), dry)
+    gmap = WS / "GLOSSARY-MAP.md"
+    cur_gmap = read(gmap)
+    if not cur_gmap:
+        write(gmap, GLOSSARY_TEMPLATE.format(project=m["project"], block=mark("contexts", gen_glossary_block(m))), dry)
+    elif "<!-- ws:begin contexts -->" in cur_gmap:
+        write(gmap, replace_blocks(cur_gmap, {"contexts": gen_glossary_block(m)}), dry)
+    else:
+        warn("GLOSSARY-MAP.md has no `ws:begin contexts` block, so it was left untouched. The Matt Pocock "
+             "skills read it as an index of contexts: move its terms to contexts/<alias>/GLOSSARY.md, "
+             "delete the file and run `ws refresh` to regenerate it.")
     ops = WS / "OPS-QUEUE.md"
     ops_text = gen_ops(m)
     cur_ops = read(ops)
@@ -1182,9 +1200,6 @@ def generate(m, dry=False):
         body = re.search(r"<!-- ws:begin readme-repos -->\n(.*?)\n<!-- ws:end readme-repos -->", new, re.S).group(1)
         write(readme, replace_blocks(cur_readme, {"readme-repos": body}), dry)
 
-    oc = WS / "opencode.jsonc"
-    if not oc.exists() or read(oc).startswith("// ws:managed"):
-        write(oc, gen_opencode(m), dry)
     write(WS / ".claude" / "settings.json", merge_claude_settings(WS / ".claude" / "settings.json", m), dry)
     save_manifest(m, dry)
 

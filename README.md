@@ -1,10 +1,10 @@
 <!-- ws:kit-readme -->
 # generic-workspace
 
-Kit genérico de **workspace multi-repositório** para humanos e agentes de código
-(Claude Code, OpenCode, Codex). Você passa os repositórios; o inicializador os **lê, entende
-e monta o workspace**: mapa (`AGENTS.md`), manifesto, relações entre repos, checks, portas,
-permissões do agente e scripts de sessão.
+Kit genérico de **workspace multi-repositório** para humanos e o **Claude Code**. Você passa os
+repositórios; o inicializador os **lê, entende e monta o workspace**: mapa (`AGENTS.md`),
+manifesto, relações entre repos, checks, portas, permissões do agente e scripts de sessão. O
+trabalho segue o **fluxo das skills do Matt Pocock** (`/grill-with-docs` → … → `/retro`).
 
 ```
 projects/
@@ -26,7 +26,7 @@ rm -rf .git && git init
 ./ws init ../meuproduto-api https://github.com/org/meuproduto-ui.git org/meuproduto-infra
 # Windows: ws.cmd init ..\meuproduto-api ...
 
-# 3. abra o agente nesta pasta e deixe-o completar contratos e glossário
+# 3. abra o Claude Code nesta pasta e aplique o workspace com o agente
 claude            # depois: /workspace-init
 ```
 
@@ -35,44 +35,61 @@ O `init` clona o que faltar ao lado do workspace, detecta cada repositório e ge
 | Arquivo | Para quê |
 |---|---|
 | `workspace.json` | manifesto (fonte de verdade; reproduz o workspace em outra máquina com `ws.py clone`) |
-| `AGENTS.md` | o mapa que os agentes leem: repos, papéis, stacks, checks, portas, relações, regras |
-| `CLAUDE.md` | importa o `AGENTS.md` no Claude Code |
-| `GLOSSARY-MAP.md` | uma palavra por conceito entre os repos |
+| `AGENTS.md` | o mapa: repos, papéis, stacks, checks, portas, relações, regras e o fluxo de trabalho |
+| `CLAUDE.md` | importa o `AGENTS.md`; recebe a seção `## Agent skills` no `/workspace-init` |
+| `GLOSSARY-MAP.md` | índice de contextos das skills do Matt: um contexto por repositório |
 | `OPS-QUEUE.md` | pendências humanas (env, conflitos de porta, relações a confirmar) |
-| `opencode.jsonc` | `references` + permissões para o OpenCode |
 | `.claude/settings.json` | repos liberados em `additionalDirectories` + segredos negados |
+
+O `/workspace-init` é a aplicação com o agente: ele lê os repositórios, completa propósitos e
+contratos entre eles e **configura as skills do Matt Pocock** — rastreador de issues de cada
+repositório (`docs/agents/issue-tracker.md`), labels de triagem, documentos de domínio
+(`docs/agents/domain.md`) e a seção `## Agent skills` do `CLAUDE.md`. Ele precisa do plugin
+`mattpocock-skills` (`/plugin install mattpocock-skills@claude-plugins-official`).
 
 ## Dia a dia
 
-```sh
-python ws.py status                      # início de sessão: fetch + branch/dirty de cada repo
-python ws.py worktree api feat/login     # edita num worktree, não no checkout principal
-python ws.py verify api --full           # roda os checks detectados; logs em evidence/
-python ws.py add ../meuproduto-docs      # novo repositório
-python ws.py refresh                     # re-detecta; seu texto fora dos blocos gerados fica
-python ws.py doctor                      # ferramentas necessárias instaladas?
+Todo trabalho segue o fluxo principal do Matt; na dúvida, `/ask-matt`.
+
+```text
+/bootstrap                  início de sessão (ws status: fetch + branch/dirty de cada repo)
+/grill-with-docs            afia a ideia; termos e ADRs ficam em contexts/<alias>/ e docs/adr/
+/to-spec → /to-tickets      quando não cabe numa sessão
+/implement                  ws worktree → /tdd → ws verify --full → /code-review
+/pr                         um PR por repositório
+/retro                      melhora o ambiente para a próxima vez
 ```
 
-## Roda em qualquer máquina, sem instalar nada
+Entradas laterais: `/triage` (issues que chegaram de fora), `/diagnosing-bugs` (algo quebrado),
+`/wayfinder` (esforço grande e nebuloso).
 
-O kit é autocontido no próprio repositório — um `git clone` traz tudo:
+```sh
+./ws status                      # fetch + branch/dirty de cada repo
+./ws worktree api feat/login     # edita num worktree, não no checkout principal
+./ws verify api --full           # roda os checks detectados; logs em evidence/
+./ws add ../meuproduto-docs      # novo repositório
+./ws refresh                     # re-detecta; seu texto fora dos blocos gerados fica
+./ws doctor                      # ferramentas necessárias instaladas?
+```
+
+## Autocontido
+
+O kit é um repositório de texto: `git clone` traz tudo e nada é baixado depois.
 
 | Situação da máquina | Como roda |
 |---|---|
-| Tem Python 3.9+ | `ws.cmd …` (Windows) ou `./ws …` usam o `ws.py` (só biblioteca padrão) |
-| Sem Python | os mesmos `ws.cmd`/`./ws` caem nos executáveis de `bin/` (`ws.exe`, `ws-linux-x64`, `ws-macos-arm64`), com o Python embutido |
-| Não pode rodar nada | o agente monta o workspace seguindo [`docs/agent-init.md`](docs/agent-init.md) |
-
-Só o `git` é necessário (e, no `init`, acesso aos repositórios). Os executáveis são gerados pelo
-GitHub Actions a cada mudança no `ws.py` e conferidos em `bin/SHA256SUMS`.
+| Tem Python 3.9+ | `./ws …` ou `ws.cmd …` rodam o `ws.py` (só biblioteca padrão) |
+| Sem Python | o agente monta o workspace seguindo [`docs/agent-init.md`](docs/agent-init.md) |
 
 Detalhes do que é detectado, do que é regenerado e do papel do agente:
-[`docs/ws-kit.md`](docs/ws-kit.md).
+[`docs/ws-kit.md`](docs/ws-kit.md). Para reconstruir este kit byte a byte a partir de um único
+arquivo: [`docs/REBUILD.md`](docs/REBUILD.md).
 
 ## Desenvolver o kit
 
 ```sh
 python -m unittest discover -s tests -v
+python tools/gen_rebuild_md.py      # depois de commitar: regenera docs/REBUILD.md
 ```
 
 Licença MIT.

@@ -1,8 +1,9 @@
 # ws-kit — como o workspace funciona
 
 Um **workspace** é um repositório só de configuração que fica **ao lado** dos repositórios de
-produto e os explica para humanos e agentes (Claude Code, OpenCode, Codex). Ele não contém
-código de produto: só o mapa, as regras e as ferramentas que amarram os repositórios.
+produto e os explica para humanos e para o Claude Code. Ele não contém código de produto: só o
+mapa, as regras e as ferramentas que amarram os repositórios. O trabalho segue o fluxo principal
+das skills do Matt Pocock (plugin `mattpocock-skills`).
 
 ```
 projects/
@@ -35,13 +36,22 @@ Relações **inferidas** aparecem marcadas e vão para o `OPS-QUEUE.md` para voc
 | Arquivo | Conteúdo | Ao rodar `refresh` |
 |---|---|---|
 | `workspace.json` | manifesto: alias, caminho, remoto, branch base, propósito, detecção | `detect` é refeito; `alias`, `purpose`, `path`, `remote`, `base` são seus e ficam |
-| `AGENTS.md` | mapa: tabela de repos, relações, detalhes, contratos, regras de ouro, fluxo | só o bloco entre `<!-- ws:begin repos -->` e `<!-- ws:end repos -->` é reescrito |
-| `CLAUDE.md` | `@AGENTS.md` + notas do Claude Code | criado uma vez |
-| `GLOSSARY-MAP.md` | uma palavra por conceito entre os repos | criado uma vez |
+| `AGENTS.md` | mapa: tabela de repos, relações, detalhes, contratos, regras de ouro, fluxo do Matt, contexto e tokens | só o bloco entre `<!-- ws:begin repos -->` e `<!-- ws:end repos -->` é reescrito |
+| `CLAUDE.md` | `@AGENTS.md` + notas do Claude Code; o `/workspace-init` acrescenta `## Agent skills` | criado uma vez |
+| `GLOSSARY-MAP.md` | índice de contextos no formato das skills do Matt: `## Contexts` (um por repo, apontando para `contexts/<alias>/GLOSSARY.md`) e `## Relationships` (as relações detectadas) | só o bloco `contexts` |
 | `OPS-QUEUE.md` | pendências humanas: `.env` a preencher, conflitos de porta, relações a confirmar | só o bloco `detected` |
 | `README.md` | README do workspace | só o bloco `readme-repos` (o README do kit é substituído no `init`) |
-| `opencode.jsonc` | `references` + permissões (segredos negados, checkouts principais edit-deny) | reescrito enquanto a 1ª linha for `// ws:managed` |
 | `.claude/settings.json` | `additionalDirectories` com os repos + deny de segredos/force-push/merge | mesclado: suas regras ficam |
+
+Criados depois, pelo agente:
+
+| Arquivo | Quem cria |
+|---|---|
+| `docs/agents/issue-tracker.md`, `docs/agents/domain.md`, `docs/agents/triage-labels.md` | `/workspace-init` (configuração das skills do Matt) |
+| `contexts/<alias>/GLOSSARY.md`, `contexts/<alias>/docs/adr/` | `/domain-modeling`, via `/grill-with-docs`, quando o primeiro termo ou decisão de um repo é resolvido |
+| `docs/adr/` | idem, para decisões que cruzam repositórios |
+
+Glossários e ADRs moram **no workspace**, nunca nos repositórios de produto.
 
 ## Comandos
 
@@ -72,34 +82,46 @@ Opções úteis: `--parent <pasta>` (onde ficam/clonam os repos; padrão: pasta-
 ## O papel do agente (`/workspace-init`)
 
 A detecção é determinística: ela sabe *o que* cada repo é, mas não *por que* ele existe nem os
-contratos finos entre eles. O comando `/workspace-init` (Claude Code em `.claude/commands/`,
-OpenCode em `.opencode/command/`) manda o agente ler os repositórios e completar:
+contratos finos entre eles. O comando `/workspace-init` (em `.claude/commands/`) aplica o
+workspace com o agente:
 
 - o **propósito** de cada repo no `workspace.json`;
 - **Contratos cross-repo** no `AGENTS.md` (endpoints, eventos, pacotes, variáveis, segredos, deploy);
-- os termos do **GLOSSARY-MAP.md**;
-- a confirmação das relações inferidas no **OPS-QUEUE.md**.
+- a confirmação das relações inferidas no **OPS-QUEUE.md**;
+- a **configuração das skills do Matt Pocock**, no lugar do `/setup-matt-pocock-skills` (que
+  assume um repositório só): confere o plugin, pergunta o rastreador de issues (por padrão, as
+  issues de cada repositório de produto, com `gh -R <owner/repo>`), grava
+  `docs/agents/issue-tracker.md`, `docs/agents/domain.md` (multi-contexto, `contexts/<alias>/`) e,
+  se a skill `triage` existir, `docs/agents/triage-labels.md`; por fim, a seção `## Agent skills`
+  do `CLAUDE.md`.
 
-Ele nunca edita os repositórios de produto nem os blocos gerados.
+Ele nunca edita os repositórios de produto nem os blocos gerados, e não cria glossários nem ADRs
+antecipadamente.
+
+## O fluxo de trabalho
+
+Depois do `/workspace-init`, o `AGENTS.md` conduz todo trabalho pelo fluxo principal do Matt:
+`/grill-with-docs` → (`/to-spec` → `/to-tickets`, se não couber numa sessão) → `/implement`
+(`ws worktree` → `/tdd` → `ws verify --full` → `/code-review`) → `/pr` → `/retro`. Entradas
+laterais: `/triage`, `/diagnosing-bugs`, `/wayfinder`. O `/ask-matt` é o roteador quando não está
+claro qual skill usar. O `ws` entra onde o Matt não chega: um worktree por repositório e o gate
+de checks antes da revisão.
 
 ## Segurança
 
 - O `.env` real nunca é lido pela detecção — só os nomes das chaves dos arquivos de exemplo.
-- `.claude/settings.json` e `opencode.jsonc` negam leitura de `.env`, `*.tfvars`, `*.pem`,
-  `*.key`, e negam `git push --force` e `gh pr merge`; `terraform apply/destroy` pedem confirmação.
+- `.claude/settings.json` nega leitura de `.env`, `*.tfvars`, `*.pem` e `*.key`, e nega
+  `git push --force` e `gh pr merge`; `terraform apply/destroy` e `git push` pedem confirmação.
 - `.worktrees/` e `evidence/` são ignorados pelo git.
 
 ## Requisitos
 
-Só **git**. Os wrappers escolhem o melhor jeito de rodar:
+O kit é autocontido: só texto, nada pré-compilado e nada a baixar depois do `git clone`.
 
-1. `ws.cmd` (Windows) / `./ws` (Linux, macOS, Git Bash) usam Python 3.9+ se existir;
-2. senão, o executável de `bin/` da plataforma — `ws.exe`, `ws-linux-x64`, `ws-macos-arm64` —
-   que embute o Python (PyInstaller) e não precisa de instalação nem de rede;
-3. se a máquina não puder rodar nem isso, o agente segue [`agent-init.md`](agent-init.md) e
-   gera os mesmos arquivos à mão.
+1. **git**, sempre.
+2. **Python 3.9+** para o `ws.py` (só biblioteca padrão): `ws.cmd` (Windows) e `./ws` (Linux,
+   macOS, Git Bash) o encontram (`py -3`, `python3` ou `python`).
+3. Sem Python, o agente segue [`agent-init.md`](agent-init.md) e gera os mesmos arquivos à mão.
+4. Claude Code com o plugin `mattpocock-skills`, para o fluxo de trabalho.
 
-Os executáveis são reconstruídos pelo workflow `build-binaries` sempre que o `ws.py` muda em
-`main`, testados (`--version` + um `init` de verdade) e commitados em `bin/` com
-`SHA256SUMS`. Para conferir no Windows: `certutil -hashfile bin\ws.exe SHA256`.
-O executável trata a pasta acima de `bin/` como o workspace (ou `WS_ROOT`, se definido).
+`WS_ROOT` faz um `ws.py` copiado para outro lugar agir sobre a pasta indicada.
