@@ -2,7 +2,7 @@
 
 > Documento autossuficiente para **outro agente** reconstruir o repositório
 > `rodolfolubeck/generic-workspace` exatamente como está no GitHub no commit
-> `ebdaaff418aa57b77d18dbd97ba8dde12074fe24` (`ebdaaff`), sem nenhuma diferença.
+> `96e64dced5643e314d096a4e23e9e6e3945b0a7a` (`96e64dc`), sem nenhuma diferença.
 > Gerado por `tools/gen_rebuild_md.py` a partir do próprio repositório: todo conteúdo abaixo é a
 > cópia literal dos arquivos versionados, com hashes para prova.
 
@@ -11,7 +11,7 @@
 1. O resultado é **idêntico ao repositório publicado**: os mesmos 16 arquivos + este documento,
    mesmos caminhos, mesmos bytes, mesmos modos (`100644`/`100755`), nada a mais, nada a menos.
 2. A prova de identidade é o **tree git**: com os 16 arquivos, `git write-tree` tem de dar
-   **`4557358225676235ca09b8e499b038968667de84`**. Esse hash é calculado sobre caminhos + modos + conteúdo de todos os arquivos; se
+   **`b8f9b7da1cd0fc12dd9cc4d6605b13d62111f3b7`**. Esse hash é calculado sobre caminhos + modos + conteúdo de todos os arquivos; se
    ele bate, não existe diferença possível. Se não bate, a reconstrução **falhou** — não entregue,
    ache o arquivo divergente pela tabela da seção 3.
 3. **Proibido** interpretar, resumir, traduzir, "melhorar", reformatar, reindentar, trocar aspas,
@@ -29,7 +29,7 @@
    e não podem ser reproduzidos honestamente). O que é idêntico é o conteúdo (tree).
 8. **Este próprio documento** também é versionado, em `docs/REBUILD.md`. Ele não pode conter o próprio hash,
    então a verificação é em duas etapas: (a) os 16 arquivos do kit dão exatamente o tree
-   `4557358225676235ca09b8e499b038968667de84`; (b) depois, este arquivo é copiado **byte a byte** (o mesmo arquivo que você está
+   `b8f9b7da1cd0fc12dd9cc4d6605b13d62111f3b7`; (b) depois, este arquivo é copiado **byte a byte** (o mesmo arquivo que você está
    lendo, sem nenhuma alteração) para `docs/REBUILD.md`, e o tree final tem de ser igual ao de `main` no
    GitHub do commit que publicou este documento
    (`git ls-remote https://github.com/rodolfolubeck/generic-workspace.git main` → `git rev-parse <commit>^{tree}`).
@@ -54,7 +54,7 @@
 
    A ferramenta escreve cada arquivo, confere tamanho + SHA-256 + SHA-1 de blob de cada um, faz
    `git init -b main`, `git add -A`, aplica `--chmod=+x` nos arquivos `100755` e compara
-   `git write-tree` com `4557358225676235ca09b8e499b038968667de84`. Ela imprime `IDENTICO: tree ...` ou aborta mostrando o primeiro
+   `git write-tree` com `b8f9b7da1cd0fc12dd9cc4d6605b13d62111f3b7`. Ela imprime `IDENTICO: tree ...` ou aborta mostrando o primeiro
    arquivo divergente. Por fim copia este documento para `docs/REBUILD.md` e imprime o tree final
    (seção 0, item 8). Opções: `--no-git`, `--no-self`.
 
@@ -71,7 +71,7 @@
 4. `git add -A`; para cada arquivo de modo `100755` (`ws`, `ws.py`):
    `git update-index --chmod=+x <path>`.
 5. Confira cada arquivo: `git hash-object <path>` tem de ser igual à coluna `git blob SHA-1`.
-6. Confira o todo: `git write-tree` tem de imprimir `4557358225676235ca09b8e499b038968667de84`.
+6. Confira o todo: `git write-tree` tem de imprimir `b8f9b7da1cd0fc12dd9cc4d6605b13d62111f3b7`.
 7. Copie este documento, sem alterar nenhum byte, para `docs/REBUILD.md` e rode `git add -A` (seção 0, item 8).
 8. Opcional: `git commit` (seção 6) e `git remote add origin ...`.
 
@@ -119,7 +119,7 @@ Modos: `ws`, `ws.py` são `100755` (executáveis); todos os outros são `100644`
 
 ## 3. Manifesto de verificação
 
-Tree esperado (sem `docs/REBUILD.md`): `4557358225676235ca09b8e499b038968667de84` · Commit de referência: `ebdaaff418aa57b77d18dbd97ba8dde12074fe24`
+Tree esperado (sem `docs/REBUILD.md`): `b8f9b7da1cd0fc12dd9cc4d6605b13d62111f3b7` · Commit de referência: `96e64dced5643e314d096a4e23e9e6e3945b0a7a`
 
 | # | Caminho | Modo | Bytes | git blob SHA-1 | SHA-256 |
 |---|---|---|---|---|---|
@@ -129,7 +129,7 @@ Tree esperado (sem `docs/REBUILD.md`): `4557358225676235ca09b8e499b038968667de84
 | 4 | `.github/workflows/ci.yml` | `100644` | 794 | `ba7b52dd752d7cc9ce5047b45c4b9b50b4503c5c` | `c6271be198daab352e2a9c07cc13d8dfaa9ccdfa55f638599b603c76e7e0c440` |
 | 5 | `.gitignore` | `100644` | 239 | `d77f376e15a74e6ae52c134ca1347e6f2bc9c387` | `0404e8f685d6354991f80feaa73916e481fbd3548067ca6ff5ae9743a3fd791c` |
 | 6 | `LICENSE` | `100644` | 1071 | `cc4e72fbabd2a14dd74d57d5f1c438b8ebeb282f` | `a59addca8a064e9ef77d997443fab073963ad2afc397b029536897e11f47ad63` |
-| 7 | `README.md` | `100644` | 4325 | `78a93858180a8418496de39c262d3c7d293a5319` | `fabb68ffcfdec195b47ed3c4d98c9405d266350e3d7268a9ed893f54ba1b4fe0` |
+| 7 | `README.md` | `100644` | 5359 | `ea99e119f6bb64986da609d358529082f3a10eba` | `0b0ea8cf15efc618294b32a8dd9217ed79ec84e49571740a480b69b122eaa9e7` |
 | 8 | `docs/agent-init.md` | `100644` | 9062 | `45381adf7073442bc133e9dba63b74fe35d7a578` | `73cad071c5d918cf700039d9e5858f7cf0be31ae567da6fce6ec14e53cf2f775` |
 | 9 | `docs/ws-kit.md` | `100644` | 8140 | `dd49bda18a30c543fb87b7be984171a3107443f5` | `92ea74b631dd972650bcf9b2e30e0ca88bedd38fc60d389acb97581525a480f1` |
 | 10 | `repos.example.txt` | `100644` | 221 | `10220c1f43b6316606db7b2aa728a7350562dc31` | `20cccfa1bc1e51acd05ab9c7c69a5efa244f09276c4840d979a803b4cd085072` |
@@ -141,7 +141,7 @@ Tree esperado (sem `docs/REBUILD.md`): `4557358225676235ca09b8e499b038968667de84
 | 16 | `ws.py` | `100755` | 73362 | `bc0380abfc8d4014ce1d5644278710d9c76b51bd` | `9185347750321fbd1655569fe339831410695ced097f6c03cdfc32fe3dda2374` |
 | 17 | `docs/REBUILD.md` | `100644` | — | — | — (este documento, seção 0, item 8) |
 
-<!-- ws-rebuild:tree sha1="4557358225676235ca09b8e499b038968667de84" commit="ebdaaff418aa57b77d18dbd97ba8dde12074fe24" files="16" self="docs/REBUILD.md" -->
+<!-- ws-rebuild:tree sha1="b8f9b7da1cd0fc12dd9cc4d6605b13d62111f3b7" commit="96e64dced5643e314d096a4e23e9e6e3945b0a7a" files="16" self="docs/REBUILD.md" -->
 
 ## 4. DNA do workspace (o que cada peça faz e por que existe)
 
@@ -439,9 +439,9 @@ SOFTWARE.
 
 ### `README.md`
 
-Modo `100644` · 4325 bytes · termina com quebra de linha: sim.
+Modo `100644` · 5359 bytes · termina com quebra de linha: sim.
 
-<!-- ws-rebuild:file path="README.md" mode="100644" bytes="4325" git-blob-sha1="78a93858180a8418496de39c262d3c7d293a5319" sha256="fabb68ffcfdec195b47ed3c4d98c9405d266350e3d7268a9ed893f54ba1b4fe0" trailing-newline="yes" -->
+<!-- ws-rebuild:file path="README.md" mode="100644" bytes="5359" git-blob-sha1="ea99e119f6bb64986da609d358529082f3a10eba" sha256="0b0ea8cf15efc618294b32a8dd9217ed79ec84e49571740a480b69b122eaa9e7" trailing-newline="yes" -->
 ````markdown
 <!-- ws:kit-readme -->
 # generic-workspace
@@ -459,6 +459,23 @@ projects/
 └── meuproduto-infra/       ← Terraform / Helm / CDK…
 ```
 
+## Um workspace = um produto
+
+O workspace é sempre o contexto de um **produto inteiro**: o conjunto de repositórios que, juntos,
+formam o produto. A sessão do Claude Code roda nele e enxerga todos de uma vez.
+
+- **Um `init` só, com todos os repositórios.** Repositório novo depois: `ws add`, e
+  `/workspace-init` de novo. Repositórios mudaram: `ws refresh`.
+- **Cada repositório continua com o próprio contexto:** glossário e ADRs em
+  `contexts/<alias>/`; decisões entre repositórios em `docs/adr/`; dentro de um repositório, o
+  `AGENTS.md`/`README.md` dele prevalece.
+- **Vários produtos, vários workspaces** (`acme-workspace`, `outro-workspace`). Um repositório
+  compartilhado, como uma biblioteca, pode entrar em mais de um: o workspace só aponta para o
+  caminho, não copia nada.
+- **Produto de um repositório só?** O kit não acrescenta muito: abra o Claude Code no próprio
+  repositório e rode `/setup-matt-pocock-skills` lá. O workspace vale a partir de dois
+  repositórios que precisam conversar.
+
 ## Começar
 
 ```sh
@@ -467,7 +484,7 @@ git clone https://github.com/rodolfolubeck/generic-workspace meuproduto-workspac
 cd meuproduto-workspace
 rm -rf .git && git init
 
-# 2. passe os repositórios — caminho local, URL git (GitHub, GitLab, Entire…), owner/repo
+# 2. passe todos os repositórios do produto de uma vez — caminho local, URL git, owner/repo
 ./ws init ../meuproduto-api https://github.com/org/meuproduto-ui.git org/meuproduto-infra
 # Windows: ws.cmd init ..\meuproduto-api ...
 
@@ -3230,7 +3247,7 @@ conteúdo:
 
 ```sh
 git add -A
-git commit -m "feat: generic multi-repo workspace kit (rebuilt from REBUILD.md, tree 455735822567)"
+git commit -m "feat: generic multi-repo workspace kit (rebuilt from REBUILD.md, tree b8f9b7da1cd0)"
 ```
 
 ## 7. Ferramenta de reconstrução (`rebuild_ws.py`)
